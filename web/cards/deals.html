@@ -4,9 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Unloq Deals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 html, body { margin: 0; padding: 0; background: transparent; }
-body { padding: 4px 2px 8px; }
+body { padding: 4px 4px 10px; }
 /*__DEAL_CARDS_CSS__*/
 </style>
 </head>
@@ -26,6 +29,7 @@ body { padding: 4px 2px 8px; }
   let nextId = 1;
   const pending = new Map();
   let lastResult = null;
+  let theme = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
 
   const send = (msg) => window.parent.postMessage(msg, "*");
   const notify = (method, params) => send({ jsonrpc: "2.0", method, params: params || {} });
@@ -51,13 +55,17 @@ body { padding: 4px 2px 8px; }
 
   function draw(result) {
     lastResult = result;
-    UnloqDealCards.render(root, result, { openLink, onResize: reportSize });
+    UnloqDealCards.render(root, result, { openLink, onResize: reportSize, theme });
     reportSize();
   }
 
   function applyContext(ctx) {
     if (!ctx) return;
-    if (ctx.theme) document.documentElement.dataset.theme = ctx.theme;
+    if (ctx.theme && ctx.theme !== theme) {
+      theme = ctx.theme;
+      document.documentElement.dataset.theme = theme;
+      if (lastResult !== undefined) draw(lastResult);
+    }
     const vars = ctx.styles && ctx.styles.variables;
     if (vars) for (const [k, v] of Object.entries(vars)) if (v) document.documentElement.style.setProperty(k, v);
     const fonts = ctx.styles && ctx.styles.css && ctx.styles.css.fonts;
@@ -110,8 +118,10 @@ body { padding: 4px 2px 8px; }
     fetch("/api/v1/feed?limit=1").then((r) => r.json()).then((f) => {
       const e = (f.entries || [])[0];
       if (e) {
+        if (/[?&]dark\b/.test(location.search)) theme = "dark";
+        if (/[?&]light\b/.test(location.search)) theme = "light";
         draw(e.result);
-        if (/[?&]open\b/.test(location.search)) document.querySelectorAll(".u-why-btn").forEach((b) => b.click());
+        if (/[?&]open\b/.test(location.search)) document.querySelectorAll('[data-act="why"]').forEach((b) => b.click());
       } else root.innerHTML = '<div class="unloq"><div class="u-empty">No Buy Intents yet. Ask Claude (or POST /api/v1/buy-intents) and reload.</div></div>';
     }).catch(() => { root.textContent = "Preview needs the Unloq backend (unloq serve)."; });
   }

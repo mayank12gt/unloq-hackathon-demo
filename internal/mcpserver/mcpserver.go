@@ -21,9 +21,16 @@ import (
 	"unloq/web"
 )
 
+// cardsUIMeta lets the cards load Inter / JetBrains Mono from Google Fonts;
+// everything else is inline, so the rest of the host's default CSP applies.
+var cardsUIMeta = mcp.Meta{"ui": map[string]any{
+	"prefersBorder": false,
+	"csp":           map[string]any{"resourceDomains": []string{"https://fonts.googleapis.com", "https://fonts.gstatic.com"}},
+}}
+
 const (
 	ToolName = "find_personalised_deals"
-	Version  = "0.2.0"
+	Version  = "0.3.0"
 	// CardsURI is the MCP App (ui://) resource that renders deals as cards.
 	CardsURI  = "ui://unloq/deal-cards.html"
 	AppMIME   = "text/html;profile=mcp-app"
@@ -81,13 +88,13 @@ func (s *Server) Build(ctx context.Context) *mcp.Server {
 		Title:       "Unloq deal cards",
 		Description: "Interactive cards showing personalised Unloq deals and Unloq Scores.",
 		MIMEType:    AppMIME,
-		Meta:        mcp.Meta{"ui": map[string]any{"prefersBorder": false}},
+		Meta:        cardsUIMeta,
 	}, func(ctx context.Context, req *mcp.ReadResourceRequest) (*mcp.ReadResourceResult, error) {
 		return &mcp.ReadResourceResult{Contents: []*mcp.ResourceContents{{
 			URI:      CardsURI,
 			MIMEType: AppMIME,
 			Text:     web.DealCardsHTML(),
-			Meta:     mcp.Meta{"ui": map[string]any{"prefersBorder": false}},
+			Meta:     cardsUIMeta,
 		}}}, nil
 	})
 	return srv
