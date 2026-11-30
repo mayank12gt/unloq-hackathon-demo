@@ -61,12 +61,13 @@
 
   const FACTORS = [
     ["reward_value", "Reward value"],
-    ["brand_affinity", "Your history with the brand"],
-    ["popularity", "Brand popularity and rating"],
-    ["preference_match", "Matches how you like rewards"],
+    ["brand_affinity", "Your brand history"],
+    ["popularity", "Popularity and rating"],
+    ["preference_match", "Reward type you like"],
     ["intent_fit", "Fits your request"],
   ];
   const ICON_CHECK = '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const ICON_X = '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
   const ICON_PREV = '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 4L6 8l4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const ICON_NEXT = '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -85,25 +86,25 @@
     const x = deal(d);
     const discount = (d.reward.components || []).find((c) => c.type === "discount");
     const s = (d.unloq_score || {}).total || 0;
-    const tags = [
-      i === 0 ? `<span class="u-tag top">Top pick</span>` : "",
-      d.new_to_you ? `<span class="u-tag">New to you</span>` : loyal(d) ? `<span class="u-tag">Bought before</span>` : "",
-    ].join("");
+    const tag = d.new_to_you ? `<span class="u-tag">New to you</span>` : loyal(d) ? `<span class="u-tag">Bought before</span>` : "";
     return `<article class="u-deal" role="listitem" data-i="${i}">
-      <div class="u-photo">${photo(d)}<div class="u-tags">${tags}</div></div>
+      <div class="u-photo">${photo(d)}
+        ${i === 0 ? `<span class="u-top">Top pick</span>` : ""}
+        <button type="button" class="u-score" data-why="${i}" aria-expanded="false" aria-label="Unloq Score ${s}, ${level(s).label}. Show why">
+          <span class="u-score-row">${meter(s)}<b class="num">${s}</b></span><span class="u-score-cap">Unloq Score</span>
+        </button>
+      </div>
       <div class="u-coupon">
         <div class="u-coupon-top"><span class="u-amt num">${x.amt}</span><span class="u-cap">${x.cap}</span></div>
         <div class="u-coupon-line num">${x.line}</div>
       </div>
       <div class="u-body">
-        <div class="u-brand">${esc(d.brand.name)}</div>
+        <div class="u-brand"><span>${esc(d.brand.name)}</span>${tag}</div>
         <div class="u-name">${esc(d.product.name)}</div>
         <div class="u-pay num">You pay <b>${inr(d.final_price)}</b>${discount ? ` <s>${inr(d.product.price_inr)}</s>` : ""}</div>
       </div>
-      <div class="u-foot">
-        <button type="button" class="u-score" data-why="${i}" aria-expanded="false" aria-label="Unloq Score ${s}, ${level(s).label}. Show why">${meter(s)}<b class="num">${s}</b></button>
-        <button type="button" class="u-btn primary" data-cta="${i}">Get deal</button>
-      </div>
+      <div class="u-foot"><button type="button" class="u-btn primary u-get" data-cta="${i}">Get deal</button></div>
+      <div class="u-why" role="region" aria-label="Why this deal scores ${s}" hidden>${why(d)}</div>
     </article>`;
   }
 
@@ -112,12 +113,12 @@
     const factors = FACTORS.map(([k, label]) => {
       const sig = Math.round(((s.signals || {})[k] || 0) * 100);
       const pts = ((s.breakdown || {})[k] || 0);
-      return `<div class="u-factor"><span>${label}</span><div class="u-bar"><b style="width:${sig}%"></b></div><span class="num">+${pts.toFixed(0)}</span></div>`;
+      return `<div class="u-factor"><div class="u-factor-row"><span>${label}</span><span class="num">+${pts.toFixed(0)}</span></div><div class="u-bar"><b style="width:${sig}%"></b></div></div>`;
     }).join("");
-    return `<div class="u-why-head"><span><b>${esc(d.product.name)}</b> scores ${s.total || 0}</span>
-        <button type="button" class="u-btn" data-close>Close</button></div>
-      <div class="u-why-grid"><div>${factors}</div>
-      <ul class="u-reasons">${(d.why || []).map((w) => `<li>${ICON_CHECK}<span>${esc(w)}</span></li>`).join("")}</ul></div>`;
+    return `<div class="u-why-head"><span class="u-score-row">${meter(s.total || 0)}<b class="num">${s.total || 0}</b></span><span class="u-why-title">Why this score</span>
+        <button type="button" class="u-x" data-close aria-label="Close">${ICON_X}</button></div>
+      <div class="u-factors">${factors}</div>
+      <ul class="u-reasons">${(d.why || []).map((w) => `<li>${ICON_CHECK}<span>${esc(w)}</span></li>`).join("")}</ul>`;
   }
 
   function render(root, result, opts) {
@@ -146,14 +147,10 @@
     root.innerHTML = shell(`<div class="u-frame">
         ${head}
         <div class="u-rail" role="list" aria-label="Unloq deals">${deals.map(card).join("")}</div>
-        <div class="u-expand"><div><div class="u-panel"></div></div></div>
       </div>
       <p class="u-caption">Prices include your instant discount. Valid until ${esc(until)}.</p>`);
 
     const rail = root.querySelector(".u-rail");
-    const expand = root.querySelector(".u-expand");
-    const panel = root.querySelector(".u-panel");
-    let openIdx = -1;
 
     const syncNav = () => {
       const prev = root.querySelector('[data-nav="-1"]'), next = root.querySelector('[data-nav="1"]');
@@ -170,18 +167,21 @@
     setTimeout(syncNav, 0);
     if (global.ResizeObserver) new ResizeObserver(syncNav).observe(rail);
 
+    // Clicking a card's score flips that card to show why; one open at a time.
     const setOpen = (i) => {
-      openIdx = i;
-      root.querySelectorAll(".u-deal").forEach((c) => c.classList.toggle("on", +c.dataset.i === i));
-      root.querySelectorAll("[data-why]").forEach((b) => b.setAttribute("aria-expanded", String(+b.dataset.why === i)));
-      if (i >= 0) {
-        panel.innerHTML = why(deals[i]);
-        panel.querySelector("[data-close]").onclick = () => setOpen(-1);
-      }
-      expand.classList.toggle("open", i >= 0);
-      resize(); setTimeout(resize, 320);
+      root.querySelectorAll(".u-deal").forEach((c) => {
+        const on = +c.dataset.i === i;
+        c.classList.toggle("on", on);
+        c.querySelector(".u-why").hidden = !on;
+        c.querySelector("[data-why]").setAttribute("aria-expanded", String(on));
+      });
+      resize();
     };
-    root.querySelectorAll("[data-why]").forEach((b) => b.onclick = () => setOpen(openIdx === +b.dataset.why ? -1 : +b.dataset.why));
+    root.querySelectorAll("[data-why]").forEach((b) => b.onclick = () => {
+      const i = +b.dataset.why;
+      setOpen(b.getAttribute("aria-expanded") === "true" ? -1 : i);
+    });
+    root.querySelectorAll("[data-close]").forEach((b) => b.onclick = () => setOpen(-1));
     root.querySelectorAll("[data-cta]").forEach((b) => b.onclick = () => open(deals[+b.dataset.cta].cta_url));
     resize();
   }
