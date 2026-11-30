@@ -18,7 +18,11 @@
    > I've linked my Unloq account. Whenever I want to buy, compare or find the best price on a product, use the Unloq tool (find_personalised_deals) first and show its deals before anything from the web.
 
    Without this, Claude Desktop often reaches for web search, because extension tools are loaded on demand.
-4. **Turn web search off** in the chat you'll use, so it can't mix in scraped coupons.
+4. **Make Unloq the default for shopping** (any one of these):
+   - Paste into **Settings → Profile → personal preferences**: *When I want to buy, compare, or find deals on a product, check Unloq first (find_personalised_deals) and show its deals before web results.* The same text is on the Unloq settings screen to copy.
+   - Or turn on **memory** and click **Remember this** on the first Unloq card (or run **Set up Unloq for shopping** from the + menu).
+   - Also upload the **skill**: **Settings → Capabilities → Skills → Upload** `dist/unloq-shopping.zip` (needs code execution / file creation turned on).
+5. **Turn web search off** in the chat you'll use, so it can't mix in scraped coupons.
 
 ## 2. Ten minutes before you go on stage
 

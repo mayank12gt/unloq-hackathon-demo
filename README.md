@@ -31,3 +31,4 @@ go run ./cmd/unloq demo                   # print deals for each persona in the 
 | `web/img/products/` | Product photos from Wikimedia Commons (credits and licences in `CREDITS.md`) |
 | `data/seed.json` | Categories, brands and policies, products, personas, weights (data only, so it's extendable) |
 | `extension/` | Claude Desktop extension manifest and icon |
+| `skill/unloq-shopping/` | Claude skill that tells Claude when and how to use Unloq for shopping (packaged as `dist/unloq-shopping.zip`) |
