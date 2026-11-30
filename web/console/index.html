@@ -56,9 +56,10 @@ h3 { font-size: 13px; margin: 0; color: var(--muted); font-weight: 600; text-tra
 .bio { color: var(--muted); font-size: 13px; margin-top: 4px; }
 
 /* Layout */
-.grid { display: grid; grid-template-columns: 360px 1fr; gap: 14px; align-items: start; }
+.grid { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 14px; align-items: start; }
 .col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.panel { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+#detail { min-width: 0; }
+.panel { min-width: 0; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
 .panel-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .brand-pick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
 .brand-pick button { border: 1px solid var(--border); background: none; border-radius: 999px; padding: 3px 10px; font-size: 12.5px; cursor: pointer; }
@@ -85,7 +86,7 @@ table.hist input { width: 64px; padding: 3px 6px; border: 1px solid var(--border
 .addrow select { padding: 3px 6px; border: 1px solid var(--border); border-radius: 7px; background: var(--panel); }
 
 /* Feed */
-.feed { display: grid; grid-template-columns: 300px 1fr; gap: 14px; align-items: start; }
+.feed { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 14px; align-items: start; }
 .feed-list { display: flex; flex-direction: column; gap: 6px; max-height: 70vh; overflow: auto; padding-right: 2px; }
 .fi { text-align: left; border: 1px solid var(--border); background: none; border-radius: 10px; padding: 8px 10px; cursor: pointer; }
 .fi.on { border-color: var(--accent); background: var(--accent-soft); }
@@ -100,6 +101,18 @@ table.hist input { width: 64px; padding: 3px 6px; border: 1px solid var(--border
 details.intent { margin: 0 0 12px; }
 details.intent summary { cursor: pointer; color: var(--muted); font-size: 13px; }
 details.intent pre { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 12px; overflow: auto; margin: 8px 0 0; }
+.shared { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-top: 8px; }
+.shared-head { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: var(--bg); font-size: 13px; }
+.shared-head b { font-size: 14px; }
+.shared table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.shared td { padding: 6px 12px; border-top: 1px solid var(--border); vertical-align: top; }
+.shared td:first-child { width: 38%; color: var(--muted); }
+.shared td:first-child small { display: block; font-size: 11px; opacity: .8; }
+.shared tr.off td { color: var(--muted); opacity: .55; }
+.shared tr.off td:last-child { font-style: italic; }
+.shared tr.ctx td:last-child { color: var(--accent); font-weight: 600; }
+.shared .never { padding: 8px 12px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+.shared .never b { color: var(--text); }
 
 .diff { border: 1px solid var(--accent); border-radius: 12px; padding: 12px; margin-bottom: 14px; background: var(--accent-soft); }
 .diff table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
@@ -403,12 +416,32 @@ function renderDetail() {
   const e = S.feed.find((x) => x.id === S.selected);
   if (!e) { $("detail").innerHTML = S.feed.length ? "" : `<div class="empty">Deals Unloq generates for each request will appear here.</div>`; return; }
   const intent = Object.fromEntries(Object.entries(e.intent).filter(([k, v]) => k !== "id" && v !== "" && v !== false && !(Array.isArray(v) && !v.length)));
+  // Every field the plugin's tool schema asks the agent for, and whether it was shared.
+  const FIELDS = [
+    ["query", "Request", "in the buyer's words"], ["category", "Category", ""], ["budget_max", "Budget (max)", ""], ["budget_min", "Budget (min)", ""],
+    ["purpose", "Purpose", "what it's for"], ["must_have", "Must-haves", "features"], ["is_gift", "Gift", "for someone else"],
+    ["urgency", "Urgency", "delivery window"], ["reward_preference", "Reward preference", "stated in this chat"],
+    ["mentioned_brands", "Brands mentioned", ""], ["agent_context", "What the agent knows", "from chat, project or memory"], ["limit", "Results wanted", ""],
+  ];
+  const fmtVal = (k, v) => Array.isArray(v) ? v.join(", ") : k.startsWith("budget") ? inr(v) : v === true ? "Yes" : String(v);
+  const filled = FIELDS.filter(([k]) => intent[k] !== undefined).length;
+  const sharedHTML = `<div class="shared">
+      <div class="shared-head"><span>Context the agent shared</span><b>${filled} of ${FIELDS.length}</b><span class="hint">fields the plugin asks for</span></div>
+      <table>
+        <tr><td>Buyer<small>linked Unloq account</small></td><td>${esc(e.result.user.name)} (${esc(e.result.user.account_id)})</td></tr>
+        <tr><td>Channel</td><td>${esc(e.source)}</td></tr>
+        ${FIELDS.map(([k, label, note]) => { const v = intent[k]; const on = v !== undefined;
+          return `<tr class="${on ? "" : "off"} ${k === "agent_context" && on ? "ctx" : ""}"><td>${label}${note ? `<small>${note}</small>` : ""}</td><td>${on ? esc(fmtVal(k, v)) : "not shared"}</td></tr>`; }).join("")}
+      </table>
+      <div class="never"><b>Never shared:</b> the conversation itself, other chats, browsing or clicks. Unloq adds purchase history and reward preferences from the linked account.</div>
+    </div>`;
   $("detail").innerHTML = `
     ${S.diff ? diffHTML(S.diff) : ""}
     <div class="detail-head"><span class="src ${e.rerun_of ? "rerun" : ""}">${e.rerun_of ? "re-run" : esc(e.source)}</span>
       <b>${esc(e.result.user.name)}</b><span class="hint">${new Date(e.created_at).toLocaleTimeString("en-IN")}</span>
       <span class="spacer"></span><button class="btn primary small" id="rerunBtn">Re-run with current settings ▶</button></div>
-    <details class="intent" ${S.diff ? "" : "open"}><summary>Buy Intent the agent sent</summary><pre>${esc(JSON.stringify(intent, null, 2))}</pre></details>
+    <details class="intent" ${S.diff ? "" : "open"}><summary>Buy Intent the agent sent</summary>${sharedHTML}
+      <details class="intent" style="margin-top:8px"><summary>Raw JSON</summary><pre>${esc(JSON.stringify(intent, null, 2))}</pre></details></details>
     <div id="cards"></div>
     ${(e.result.guardrails_applied || []).length ? `<div class="hint" style="margin-top:8px">Guardrails applied: ${e.result.guardrails_applied.map(esc).join(", ")}</div>` : ""}`;
   UnloqDealCards.render($("cards"), e.result, {});
