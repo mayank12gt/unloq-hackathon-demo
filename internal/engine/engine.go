@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"math"
+	"slices"
 	"sort"
 	"time"
 
@@ -69,14 +70,16 @@ func Generate(in Input, intent model.BuyIntent) model.DealResult {
 	res.ResolvedCategory = cat.ID
 	mustHave := NormalizeFeatures(cat, intent.MustHave)
 	res.Intent.MustHave = mustHave
-	if p := NormalizeRewardPreference(intent.RewardPreference); p != "" {
-		res.Intent.RewardPreference = string(p)
+	stated := NormalizeRewardPreferences(intent.RewardPreference)
+	res.Intent.RewardPreference = toStrings(stated)
+	if len(stated) == 0 {
+		res.Intent.RewardPreference = nil
 	}
 
 	cands, notes := selectCandidates(in, cat, intent, mustHave)
 	res.Notes = append(res.Notes, notes...)
 
-	userPref := effectivePreference(in.Persona, model.RewardType(res.Intent.RewardPreference), nil)
+	userPref := effectivePreference(in.Persona, stated, nil)
 
 	var deals []model.Deal
 	for _, c := range cands {
@@ -268,8 +271,8 @@ func buildDeal(in Input, intent model.BuyIntent, c candidate, userPref map[model
 	}
 
 	// 3. Shape the reward to the buyer's preference within the same rupee value.
-	stated := model.RewardType(intent.RewardPreference)
-	if stated != "" && !pol.Allows(stated) {
+	stated := NormalizeRewardPreferences(intent.RewardPreference)
+	if len(stated) > 0 && !slices.ContainsFunc(stated, pol.Allows) {
 		guards = append(guards, GuardPrefNotOffered)
 	}
 	mixPref := effectivePreference(in.Persona, stated, pol.AllowedTypes)
@@ -309,7 +312,7 @@ func buildDeal(in Input, intent model.BuyIntent, c candidate, userPref map[model
 
 // effectivePreference returns normalised weights over `allowed` (or all types
 // when nil). A preference stated in the live intent dominates stored history.
-func effectivePreference(p model.Persona, stated model.RewardType, allowed []model.RewardType) map[model.RewardType]float64 {
+func effectivePreference(p model.Persona, stated []model.RewardType, allowed []model.RewardType) map[model.RewardType]float64 {
 	types := allowed
 	if types == nil {
 		types = model.AllRewardTypes
@@ -329,12 +332,20 @@ func effectivePreference(p model.Persona, stated model.RewardType, allowed []mod
 	for t := range base {
 		base[t] /= sum
 	}
-	if stated != "" {
-		if _, ok := base[stated]; ok {
-			for t := range base {
-				base[t] *= 0.2
-			}
-			base[stated] += 0.8
+	// Stated types share 80% of the weight equally, so asking for a mix
+	// ("vouchers and a discount") yields both components.
+	var ok []model.RewardType
+	for _, t := range stated {
+		if _, in := base[t]; in {
+			ok = append(ok, t)
+		}
+	}
+	if len(ok) > 0 {
+		for t := range base {
+			base[t] *= 0.2
+		}
+		for _, t := range ok {
+			base[t] += 0.8 / float64(len(ok))
 		}
 	}
 	return base

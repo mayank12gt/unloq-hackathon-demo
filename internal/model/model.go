@@ -2,9 +2,36 @@
 package model
 
 import (
+	"encoding/json"
 	"slices"
+	"strings"
 	"time"
 )
+
+// RewardPrefs is the reward type(s) the buyer asked for in the conversation.
+// It accepts a JSON array (["discount","voucher"]) or a string ("voucher",
+// "discount,voucher") so older callers keep working.
+type RewardPrefs []string
+
+func (r *RewardPrefs) UnmarshalJSON(b []byte) error {
+	var arr []string
+	if err := json.Unmarshal(b, &arr); err == nil {
+		*r = arr
+		return nil
+	}
+	var s string
+	if err := json.Unmarshal(b, &s); err != nil {
+		return err
+	}
+	var out []string
+	for _, p := range strings.Split(s, ",") {
+		if p = strings.TrimSpace(p); p != "" {
+			out = append(out, p)
+		}
+	}
+	*r = out
+	return nil
+}
 
 // RewardType is one building block of a generated deal.
 type RewardType string
@@ -127,20 +154,20 @@ type Weights struct {
 // ---------- Buy Intent (input from any agent / channel) ----------
 
 type BuyIntent struct {
-	ID               string   `json:"id,omitempty"`
-	Source           string   `json:"source,omitempty"` // claude-desktop | unloq-chat | chatgpt | api
-	Query            string   `json:"query"`
-	Category         string   `json:"category,omitempty"`
-	BudgetMinINR     float64  `json:"budget_min,omitempty"`
-	BudgetMaxINR     float64  `json:"budget_max,omitempty"`
-	Purpose          string   `json:"purpose,omitempty"`
-	MustHave         []string `json:"must_have,omitempty"`
-	RewardPreference string   `json:"reward_preference,omitempty"` // discount | points | voucher
-	Urgency          string   `json:"urgency,omitempty"`           // asap | this_week | flexible
-	IsGift           bool     `json:"is_gift,omitempty"`
-	MentionedBrands  []string `json:"mentioned_brands,omitempty"`
-	AgentContext     string   `json:"agent_context,omitempty"`
-	Limit            int      `json:"limit,omitempty"`
+	ID               string      `json:"id,omitempty"`
+	Source           string      `json:"source,omitempty"` // claude-desktop | unloq-chat | chatgpt | api
+	Query            string      `json:"query"`
+	Category         string      `json:"category,omitempty"`
+	BudgetMinINR     float64     `json:"budget_min,omitempty"`
+	BudgetMaxINR     float64     `json:"budget_max,omitempty"`
+	Purpose          string      `json:"purpose,omitempty"`
+	MustHave         []string    `json:"must_have,omitempty"`
+	RewardPreference RewardPrefs `json:"reward_preference,omitempty"` // one or more of discount | points | voucher
+	Urgency          string      `json:"urgency,omitempty"`           // asap | this_week | flexible
+	IsGift           bool        `json:"is_gift,omitempty"`
+	MentionedBrands  []string    `json:"mentioned_brands,omitempty"`
+	AgentContext     string      `json:"agent_context,omitempty"`
+	Limit            int         `json:"limit,omitempty"`
 }
 
 // ---------- Output ----------

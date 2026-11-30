@@ -2,6 +2,7 @@ package engine
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"unloq/internal/model"
@@ -31,11 +32,24 @@ func explain(p model.Persona, intent model.BuyIntent, d model.Deal, f buyerFacts
 	// Reward shape vs preference.
 	dom := dominant(d.Reward)
 	top := topPref(userPref)
-	if stated := model.RewardType(intent.RewardPreference); stated != "" {
-		if dom == stated {
-			why = append(why, fmt.Sprintf("Reward mostly as %s, as you asked", rewardNoun(stated)))
-		} else {
-			why = append(why, fmt.Sprintf("%s doesn't offer %s, so you get %s instead", brand, rewardNoun(stated), rewardNoun(dom)))
+	if stated := NormalizeRewardPreferences(intent.RewardPreference); len(stated) > 0 {
+		var got []string
+		for _, c := range d.Reward.Components {
+			if slices.Contains(stated, c.Type) {
+				got = append(got, rewardNoun(c.Type))
+			}
+		}
+		switch {
+		case len(stated) > 1 && len(got) > 1:
+			why = append(why, fmt.Sprintf("Split between %s, as you asked", strings.Join(got, " and ")))
+		case len(got) > 0 && slices.Contains(stated, dom):
+			why = append(why, fmt.Sprintf("Reward mostly as %s, as you asked", rewardNoun(dom)))
+		default:
+			var want []string
+			for _, t := range stated {
+				want = append(want, rewardNoun(t))
+			}
+			why = append(why, fmt.Sprintf("%s doesn't offer %s, so you get %s instead", brand, strings.Join(want, " or "), rewardNoun(dom)))
 		}
 	} else if dom != "" && dom == top {
 		why = append(why, fmt.Sprintf("Reward mostly as %s, which you usually prefer", rewardNoun(dom)))

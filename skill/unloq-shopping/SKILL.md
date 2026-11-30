@@ -24,7 +24,7 @@ Fill the fields from what the user said, in this chat or earlier ones you rememb
 | `must_have` | Short feature keywords: anc, mic, sweatproof, bass, calling, spo2, gps, waterproof, fast_charge… |
 | `is_gift` | `true` when it's for someone else. |
 | `urgency` | `asap` (within 2 days), `this_week` (by a named day this week), `flexible`. |
-| `reward_preference` | `discount`, `points` or `voucher`, **only** if the user said so in this conversation. Unloq already knows their usual preference. |
+| `reward_preference` | One or more of `discount`, `points`, `voucher`, **only** if the user said so in this conversation. If they want a mix ("some voucher and some discount"), send both and Unloq splits the reward. Unloq already knows their usual preference. |
 | `mentioned_brands` | Brands already named in the conversation. |
 | `agent_context` | One or two sentences of other relevant facts you know: routine, constraints, dislikes, past purchases ("lifts 5 days a week; last earbuds fell out"). Purchase-relevant facts only. |
 | `limit` | Number of deals (default 5). |

@@ -1,7 +1,9 @@
 package engine
 
 import (
+	"encoding/json"
 	"math"
+	"strings"
 	"testing"
 	"time"
 
@@ -87,7 +89,7 @@ func TestLoyalBuyerSmallerRewardHigherScore(t *testing.T) {
 func TestStatedPreferenceOverridesStored(t *testing.T) {
 	f := load(t)
 	in := gym
-	in.RewardPreference = "voucher"
+	in.RewardPreference = model.RewardPrefs{"voucher"}
 	d := dealFor(Generate(f.input(f.persona(t, "priya")), in), "hammer")
 	if d == nil || dominant(d.Reward) != model.RewardVoucher {
 		t.Fatalf("want voucher-dominant hammer deal, got %+v", d)
@@ -127,7 +129,7 @@ func TestSessionCeilingCapsReward(t *testing.T) {
 		}
 	}
 	c := candidate{product: prod, brand: f.brands["boult"], featureRatio: 1}
-	pref := effectivePreference(rahul, "", nil)
+	pref := effectivePreference(rahul, nil, nil)
 	in := f.input(rahul)
 	free, _ := buildDeal(in, gym, c, pref)
 	in.Ceilings = map[string]float64{prod.ID: 100}
@@ -157,7 +159,7 @@ func TestOverBudgetProductNeedsDiscountToFit(t *testing.T) {
 	}
 	c := candidate{product: jbl, brand: f.brands["jbl"], featureRatio: 1}
 	rahul := f.persona(t, "rahul")
-	pref := effectivePreference(rahul, "", nil)
+	pref := effectivePreference(rahul, nil, nil)
 	d, ok := buildDeal(f.input(rahul), gym, c, pref)
 	if !ok || d.FinalPriceINR > gym.BudgetMaxINR {
 		t.Fatalf("expected fitted deal under budget, ok=%v final=%v", ok, d.FinalPriceINR)
@@ -258,5 +260,37 @@ func TestINRFormatting(t *testing.T) {
 		if got := inr(in); got != want {
 			t.Errorf("inr(%v)=%s want %s", in, got, want)
 		}
+	}
+}
+
+func TestStatedMixSplitsReward(t *testing.T) {
+	f := load(t)
+	in := gym
+	in.RewardPreference = model.RewardPrefs{"discount", "voucher"}
+	for _, d := range Generate(f.input(f.persona(t, "rahul")), in).Deals {
+		pol := f.brands[d.Brand.ID].Policy
+		if !pol.Allows(model.RewardDiscount) || !pol.Allows(model.RewardVoucher) {
+			continue
+		}
+		types := map[model.RewardType]bool{}
+		for _, c := range d.Reward.Components {
+			types[c.Type] = true
+		}
+		if !types[model.RewardDiscount] || !types[model.RewardVoucher] {
+			t.Errorf("%s: asked for discount + voucher, got %+v", d.Product.Name, d.Reward.Components)
+		}
+		if len(d.Why) < 2 || !strings.Contains(strings.Join(d.Why, " "), "Split between") {
+			t.Errorf("%s: why should mention the split: %v", d.Product.Name, d.Why)
+		}
+	}
+}
+
+func TestRewardPrefsAcceptsStringOrArray(t *testing.T) {
+	var a, b, c model.BuyIntent
+	_ = json.Unmarshal([]byte(`{"reward_preference":"voucher"}`), &a)
+	_ = json.Unmarshal([]byte(`{"reward_preference":["discount","voucher"]}`), &b)
+	_ = json.Unmarshal([]byte(`{"reward_preference":"discount, voucher"}`), &c)
+	if len(a.RewardPreference) != 1 || len(b.RewardPreference) != 2 || len(c.RewardPreference) != 2 {
+		t.Fatalf("got %v %v %v", a.RewardPreference, b.RewardPreference, c.RewardPreference)
 	}
 }

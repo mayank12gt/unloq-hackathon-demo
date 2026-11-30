@@ -61,8 +61,8 @@ func inputSchema(cats []model.Category) map[string]any {
 			"is_gift":    map[string]any{"type": "boolean", "description": "True if the user is buying it for someone else."},
 			"urgency":    map[string]any{"type": "string", "enum": []string{"asap", "this_week", "flexible"}, "description": "How soon they need it. 'asap' = within 2 days, 'this_week' = within 5 days."},
 			"reward_preference": map[string]any{
-				"type": "string", "enum": []string{"discount", "points", "voucher"},
-				"description": "Only if the user explicitly said in this conversation how they want their reward (instant discount, loyalty points, or a voucher). Leave empty otherwise; Unloq already knows their usual preference.",
+				"type": "array", "items": map[string]any{"type": "string", "enum": []string{"discount", "points", "voucher"}},
+				"description": "Only if the user said in this conversation how they want their reward: one type, or several if they want a mix (e.g. [\"discount\", \"voucher\"] for 'some voucher and some discount'). The reward is then split across those types. Leave empty otherwise; Unloq already knows their usual preference.",
 			},
 			"mentioned_brands": map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "Brands the user or you already named in this conversation."},
 			"agent_context":    map[string]any{"type": "string", "description": "Other relevant things you know about the user from this conversation (lifestyle, use case, constraints). Facts only."},

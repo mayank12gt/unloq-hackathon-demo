@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"slices"
 	"strings"
 
 	"unloq/internal/model"
@@ -83,6 +84,26 @@ func NormalizeFeatures(c *model.Category, asks []string) []string {
 			seen[f] = true
 			out = append(out, f)
 		}
+	}
+	return out
+}
+
+// NormalizeRewardPreferences maps the stated preferences onto reward types,
+// dropping unknown values and duplicates, in the order given.
+func NormalizeRewardPreferences(prefs []string) []model.RewardType {
+	var out []model.RewardType
+	for _, p := range prefs {
+		if t := NormalizeRewardPreference(p); t != "" && !slices.Contains(out, t) {
+			out = append(out, t)
+		}
+	}
+	return out
+}
+
+func toStrings(ts []model.RewardType) []string {
+	out := make([]string, len(ts))
+	for i, t := range ts {
+		out[i] = string(t)
 	}
 	return out
 }
