@@ -25,10 +25,10 @@ const (
 	maxFeedSize = 200
 )
 
-// lock is the session ceiling for one buyer + product.
+// lock is a buyer's session state for one product (anchor, negotiation).
 type lock struct {
 	BrandID   string
-	Ceiling   float64
+	Session   model.Session
 	ExpiresAt time.Time
 }
 
@@ -214,6 +214,9 @@ func (s *Store) UpdatePolicy(brandID string, p model.IncentivePolicy) (model.Bra
 	if p.MinPct < 0 || p.MaxPct < p.MinPct || p.MaxPct > 100 {
 		return model.Brand{}, fmt.Errorf("%w: need 0 <= min_pct <= max_pct <= 100", ErrInvalid)
 	}
+	if p.NegotiationPct < 0 || p.NegotiationPct > 50 || p.NegotiationMaxRounds < 0 || p.NegotiationMaxRounds > 10 {
+		return model.Brand{}, fmt.Errorf("%w: negotiation_pct must be 0..50 and negotiation_max_rounds 0..10", ErrInvalid)
+	}
 	for _, t := range p.AllowedTypes {
 		if !t.Valid() {
 			return model.Brand{}, fmt.Errorf("%w: unknown reward type %q", ErrInvalid, t)
@@ -369,10 +372,11 @@ func (s *Store) ResolveBuyer(identity string) (model.Persona, string, error) {
 
 // ---------- Session locks ----------
 
-func (s *Store) Ceilings(personaID string, now time.Time) map[string]float64 {
+// Sessions returns this buyer's live session state per product.
+func (s *Store) Sessions(personaID string, now time.Time) map[string]model.Session {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	out := map[string]float64{}
+	out := map[string]model.Session{}
 	prefix := personaID + "|"
 	for k, l := range s.locks {
 		if !strings.HasPrefix(k, prefix) {
@@ -382,22 +386,34 @@ func (s *Store) Ceilings(personaID string, now time.Time) map[string]float64 {
 			delete(s.locks, k)
 			continue
 		}
-		out[strings.TrimPrefix(k, prefix)] = l.Ceiling
+		out[strings.TrimPrefix(k, prefix)] = l.Session
 	}
 	return out
 }
 
-// LockDeals records the first-issued reward value as the ceiling for each
-// buyer+product so retries can never ratchet the reward upward.
-func (s *Store) LockDeals(personaID string, deals []model.Deal, now time.Time) {
+// RecordSessions stores the first-issued value as the anchor for each
+// buyer+product (so retries can't ratchet it up), and keeps any value won in
+// negotiation plus the budget the buyer last stated.
+func (s *Store) RecordSessions(personaID string, intent model.BuyIntent, deals []model.Deal, now time.Time) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	for _, d := range deals {
 		k := personaID + "|" + d.Product.ID
-		if l, ok := s.locks[k]; ok && now.Before(l.ExpiresAt) {
+		l, ok := s.locks[k]
+		if !ok || now.After(l.ExpiresAt) {
+			v := d.Reward.TotalValueINR
+			s.locks[k] = lock{BrandID: d.Brand.ID, ExpiresAt: now.Add(LockTTL),
+				Session: model.Session{AnchorINR: v, CurrentINR: v, LastBudgetINR: intent.BudgetMaxINR}}
 			continue
 		}
-		s.locks[k] = lock{BrandID: d.Brand.ID, Ceiling: d.Reward.TotalValueINR, ExpiresAt: now.Add(LockTTL)}
+		if n := d.Negotiation; n != nil && n.Round > l.Session.Rounds {
+			l.Session.Rounds = n.Round
+			l.Session.CurrentINR = d.Reward.TotalValueINR
+		}
+		if intent.BudgetMaxINR > 0 {
+			l.Session.LastBudgetINR = intent.BudgetMaxINR
+		}
+		s.locks[k] = l
 	}
 }
 

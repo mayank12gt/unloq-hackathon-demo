@@ -64,6 +64,8 @@ func inputSchema(cats []model.Category) map[string]any {
 				"type": "array", "items": map[string]any{"type": "string", "enum": []string{"discount", "points", "voucher"}},
 				"description": "Only if the user said in this conversation how they want their reward: one type, or several if they want a mix (e.g. [\"discount\", \"voucher\"] for 'some voucher and some discount'). The reward is then split across those types. Leave empty otherwise; Unloq already knows their usual preference.",
 			},
+			"asks_better_deal": map[string]any{"type": "boolean", "description": "True when the user pushes for a better deal on products already shown (\"can you do better?\", \"too expensive\"). Call the tool again with the full request plus this flag."},
+			"competing_price":  map[string]any{"type": "number", "description": "A lower price in INR the user says they've seen elsewhere for the same product, if they gave one."},
 			"mentioned_brands": map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "Brands the user or you already named in this conversation."},
 			"agent_context":    map[string]any{"type": "string", "description": "Other relevant things you know about the user from this conversation (lifestyle, use case, constraints). Facts only."},
 			"limit":            map[string]any{"type": "integer", "minimum": 1, "maximum": 6, "description": "Number of deals to return (default 5)."},

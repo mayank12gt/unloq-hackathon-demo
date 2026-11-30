@@ -328,9 +328,13 @@ function renderPolicy() {
     <div class="hint">Used ${inr(p.budget_used_inr)} · remaining ${inr(rem)}</div>
     <div class="checks">${TYPES.map((t) => `<label><input type="checkbox" class="atype" value="${t}" ${p.allowed_types.includes(t) ? "checked" : ""}> ${TYPE_LABEL[t]}</label>`).join("")}</div>
     <div class="checks"><label><input type="checkbox" id="active" ${p.active ? "checked" : ""}> Brand active on Unloq</label></div>
+    <div class="checks"><label><input type="checkbox" id="negOn" ${p.negotiation_enabled ? "checked" : ""}> Allow negotiation</label></div>
+    <div class="field"><label>Negotiation room (% above first offer)</label><output id="negOut">${p.negotiation_pct || 0}%</output><input type="range" id="negPct" min="0" max="30" step="1" value="${p.negotiation_pct || 0}"></div>
+    <div class="field"><label>Max negotiation rounds</label><input type="number" id="negRounds" min="0" max="10" step="1" value="${p.negotiation_max_rounds || 3}"></div>
     <div class="actions"><button class="btn" id="savePolicy">Save</button><button class="btn primary" id="savePolicyRerun">Save &amp; re-run selected ▶</button></div>`;
   $("minPct").oninput = () => { $("minOut").textContent = $("minPct").value + "%"; if (+$("minPct").value > +$("maxPct").value) { $("maxPct").value = $("minPct").value; $("maxOut").textContent = $("maxPct").value + "%"; } };
   $("maxPct").oninput = () => { $("maxOut").textContent = $("maxPct").value + "%"; if (+$("maxPct").value < +$("minPct").value) { $("minPct").value = $("maxPct").value; $("minOut").textContent = $("minPct").value + "%"; } };
+  $("negPct").oninput = () => { $("negOut").textContent = $("negPct").value + "%"; };
   $("savePolicy").onclick = () => savePolicy(false);
   $("savePolicyRerun").onclick = () => savePolicy(true);
 }
@@ -340,6 +344,9 @@ async function savePolicy(rerun) {
     per_user_cap_inr: +$("cap").value, budget_total_inr: +$("budget").value,
     allowed_types: [...document.querySelectorAll(".atype:checked")].map((c) => c.value),
     active: $("active").checked,
+    negotiation_enabled: $("negOn").checked,
+    negotiation_pct: +$("negPct").value,
+    negotiation_max_rounds: +$("negRounds").value,
   };
   try {
     const b = await api("PATCH", `/api/v1/brands/${S.brandId}/policy`, body);
@@ -422,8 +429,9 @@ function renderDetail() {
     ["purpose", "Purpose", "what it's for"], ["must_have", "Must-haves", "features"], ["is_gift", "Gift", "for someone else"],
     ["urgency", "Urgency", "delivery window"], ["reward_preference", "Reward preference", "stated in this chat"],
     ["mentioned_brands", "Brands mentioned", ""], ["agent_context", "What the agent knows", "from chat, project or memory"], ["limit", "Results wanted", ""],
+    ["asks_better_deal", "Asked for a better deal", "negotiation"], ["competing_price", "Competing price", "seen elsewhere"],
   ];
-  const fmtVal = (k, v) => Array.isArray(v) ? v.join(", ") : k.startsWith("budget") ? inr(v) : v === true ? "Yes" : String(v);
+  const fmtVal = (k, v) => Array.isArray(v) ? v.join(", ") : (k.startsWith("budget") || k === "competing_price") ? inr(v) : v === true ? "Yes" : String(v);
   const filled = FIELDS.filter(([k]) => intent[k] !== undefined).length;
   const sharedHTML = `<div class="shared">
       <div class="shared-head"><span>Context the agent shared</span><b>${filled} of ${FIELDS.length}</b><span class="hint">fields the plugin asks for</span></div>

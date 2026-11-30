@@ -28,10 +28,14 @@ Fill the fields from what the user said, in this chat or earlier ones you rememb
 | `mentioned_brands` | Brands already named in the conversation. |
 | `agent_context` | One or two sentences of other relevant facts you know: routine, constraints, dislikes, past purchases ("lifts 5 days a week; last earbuds fell out"). Purchase-relevant facts only. |
 | `limit` | Number of deals (default 5). |
+| `asks_better_deal` | `true` when the user pushes for a better price on deals already shown ("can you do better?"). |
+| `competing_price` | A lower price (₹) the user says they saw elsewhere for the same product. |
 
 Only send what this purchase needs. Never include payment details, addresses, health records or anything sensitive, because Unloq doesn't need them to build a deal.
 
 ## 3. When the request changes, ask Unloq again
+
+If the user asks for a better deal, call again with the same request plus `asks_better_deal` (and `competing_price` if they named one). Some brands allow a little negotiation room; Unloq decides how much, if any.
 
 If the user changes a constraint (budget, gift or not, deadline, must-haves, how they want the reward, "show me cheaper ones"), call `find_personalised_deals` again with the **whole updated intent**, not just the change. Deals are built for the exact request, so old ones go stale. For example, a gift ranks differently from a purchase for themselves.
 

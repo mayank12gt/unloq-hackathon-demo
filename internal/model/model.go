@@ -71,6 +71,11 @@ type IncentivePolicy struct {
 	PerUserCapINR  float64      `json:"per_user_cap_inr"`
 	AllowedTypes   []RewardType `json:"allowed_types"`
 	PointValueINR  float64      `json:"point_value_inr"`
+	// Negotiation: when on, later requests for the same buyer and product that
+	// make a stronger case may raise the reward, up to anchor × (1 + pct/100).
+	NegotiationEnabled   bool    `json:"negotiation_enabled"`
+	NegotiationPct       float64 `json:"negotiation_pct"`
+	NegotiationMaxRounds int     `json:"negotiation_max_rounds"`
 }
 
 func (p IncentivePolicy) BudgetRemainingINR() float64 {
@@ -166,8 +171,11 @@ type BuyIntent struct {
 	Urgency          string      `json:"urgency,omitempty"`           // asap | this_week | flexible
 	IsGift           bool        `json:"is_gift,omitempty"`
 	MentionedBrands  []string    `json:"mentioned_brands,omitempty"`
-	AgentContext     string      `json:"agent_context,omitempty"`
-	Limit            int         `json:"limit,omitempty"`
+	// Negotiation signals (only used where the brand has negotiation on).
+	AsksBetterDeal    bool    `json:"asks_better_deal,omitempty"`
+	CompetingPriceINR float64 `json:"competing_price,omitempty"`
+	AgentContext      string  `json:"agent_context,omitempty"`
+	Limit             int     `json:"limit,omitempty"`
 }
 
 // ---------- Output ----------
@@ -211,6 +219,26 @@ type NeedFactors struct {
 	Need             float64 `json:"need"` // 0..1 position inside the brand range
 }
 
+// Session is a buyer's running state for one product within the session
+// window: the anchor (first value, from Unloq data only) and any negotiation.
+type Session struct {
+	AnchorINR     float64 `json:"anchor_inr"`
+	CurrentINR    float64 `json:"current_inr"`
+	Rounds        int     `json:"rounds"`
+	LastBudgetINR float64 `json:"last_budget_inr"`
+}
+
+// Negotiation describes where a deal stands inside the brand's negotiation
+// room. Data only for now: the cards don't display it.
+type Negotiation struct {
+	Enabled    bool    `json:"enabled"`
+	Round      int     `json:"round"`
+	AnchorINR  float64 `json:"anchor_inr"`
+	CeilingINR float64 `json:"ceiling_inr,omitempty"`
+	UpliftINR  float64 `json:"uplift_inr"`
+	Strength   float64 `json:"strength,omitempty"`
+}
+
 type BrandRef struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
@@ -228,20 +256,21 @@ type ProductRef struct {
 }
 
 type Deal struct {
-	Rank              int         `json:"rank"`
-	DealID            string      `json:"deal_id"`
-	Brand             BrandRef    `json:"brand"`
-	Product           ProductRef  `json:"product"`
-	Reward            Reward      `json:"reward"`
-	FinalPriceINR     float64     `json:"final_price"`
-	UnloqScore        UnloqScore  `json:"unloq_score"`
-	Why               []string    `json:"why"`
-	Discovered        bool        `json:"discovered"` // brand not named by the buyer/agent
-	NewToYou          bool        `json:"new_to_you"` // buyer never ordered from this brand
-	GuardrailsApplied []string    `json:"guardrails_applied,omitempty"`
-	Need              NeedFactors `json:"need"`
-	ValidUntil        time.Time   `json:"valid_until"`
-	CTAURL            string      `json:"cta_url"`
+	Rank              int          `json:"rank"`
+	DealID            string       `json:"deal_id"`
+	Brand             BrandRef     `json:"brand"`
+	Product           ProductRef   `json:"product"`
+	Reward            Reward       `json:"reward"`
+	FinalPriceINR     float64      `json:"final_price"`
+	UnloqScore        UnloqScore   `json:"unloq_score"`
+	Why               []string     `json:"why"`
+	Discovered        bool         `json:"discovered"` // brand not named by the buyer/agent
+	NewToYou          bool         `json:"new_to_you"` // buyer never ordered from this brand
+	GuardrailsApplied []string     `json:"guardrails_applied,omitempty"`
+	Need              NeedFactors  `json:"need"`
+	Negotiation       *Negotiation `json:"negotiation,omitempty"`
+	ValidUntil        time.Time    `json:"valid_until"`
+	CTAURL            string       `json:"cta_url"`
 }
 
 type UserRef struct {

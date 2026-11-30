@@ -37,9 +37,10 @@ type Input struct {
 	Products   []model.Product
 	Persona    model.Persona
 	Weights    model.Weights
-	// Ceilings: productID -> max reward value already locked for this buyer in
-	// the current session. Prevents fishing for a bigger deal via retries.
-	Ceilings map[string]float64
+	// Sessions: productID -> this buyer's session state (anchor, negotiated
+	// value, rounds). Without negotiation the anchor is a hard ceiling, so
+	// retries can't fish for a bigger deal.
+	Sessions map[string]model.Session
 	Now      time.Time
 }
 
@@ -256,8 +257,9 @@ func buildDeal(in Input, intent model.BuyIntent, c candidate, userPref map[model
 	if rem := pol.BudgetRemainingINR(); value > rem {
 		value, guards = rem, append(guards, GuardBrandBudget)
 	}
-	if ceil, ok := in.Ceilings[p.ID]; ok && value > ceil {
-		value, guards = ceil, append(guards, GuardSessionCeil)
+	neg := &model.Negotiation{Enabled: pol.NegotiationEnabled, AnchorINR: math.Floor(value)}
+	if s, ok := in.Sessions[p.ID]; ok {
+		value, guards = negotiate(pol, p, intent, s, value, guards, neg)
 	}
 
 	// Over-budget products qualify only if an instant discount can bring them under.
@@ -303,6 +305,7 @@ func buildDeal(in Input, intent model.BuyIntent, c candidate, userPref map[model
 		NewToYou:          facts.newTo == 1,
 		GuardrailsApplied: guards,
 		Need:              nf,
+		Negotiation:       neg,
 		ValidUntil:        in.Now.Add(DealValidity),
 	}
 	d.CTAURL = fmt.Sprintf("%s/checkout?product=%s&unloq_deal=%s", b.Website, p.ID, d.DealID)
@@ -480,6 +483,81 @@ func scoreDeal(w model.ScoreWeights, intent model.BuyIntent, p model.Product, b 
 	}
 	sum := contrib.RewardValue + contrib.BrandAffinity + contrib.Popularity + contrib.PreferenceMatch + contrib.IntentFit
 	return model.UnloqScore{Total: int(math.Round(sum)), Breakdown: roundParts(contrib, round1), Signals: roundParts(s, round2)}
+}
+
+const (
+	defaultNegotiationRounds = 3
+	negotiationStepShare     = 0.5 // a full-strength case closes half the remaining room
+)
+
+// negotiate applies the session rules to a fresh base value for a product the
+// buyer has already been offered in this session.
+//
+//   - The anchor (first offer, from Unloq data only) caps the base: retries
+//     can't ratchet the reward up by themselves.
+//   - Value won in negotiation is kept for the rest of the session.
+//   - If the brand has negotiation on and the new request makes a stronger case
+//     (see negotiationStrength), the reward moves towards
+//     anchor × (1 + pct/100), never past the per-user cap, the brand's budget or
+//     its max %, and for at most NegotiationMaxRounds rounds.
+func negotiate(pol model.IncentivePolicy, p model.Product, intent model.BuyIntent, s model.Session,
+	value float64, guards []string, neg *model.Negotiation) (float64, []string) {
+
+	neg.AnchorINR, neg.Round = s.AnchorINR, s.Rounds
+	start := math.Min(value, s.CurrentINR)
+	if s.Rounds > 0 {
+		start = s.CurrentINR
+	}
+	if value > start {
+		guards = append(guards, GuardSessionCeil)
+	}
+	value = start
+	neg.UpliftINR = math.Max(0, value-s.AnchorINR)
+
+	maxRounds := pol.NegotiationMaxRounds
+	if maxRounds <= 0 {
+		maxRounds = defaultNegotiationRounds
+	}
+	if !pol.NegotiationEnabled || pol.NegotiationPct <= 0 || s.Rounds >= maxRounds {
+		return value, guards
+	}
+	ceil := s.AnchorINR * (1 + pol.NegotiationPct/100)
+	if pol.PerUserCapINR > 0 {
+		ceil = math.Min(ceil, pol.PerUserCapINR)
+	}
+	ceil = math.Min(ceil, pol.BudgetRemainingINR())
+	ceil = math.Min(ceil, p.PriceINR*pol.MaxPct/100)
+	neg.CeilingINR = math.Floor(ceil)
+
+	strength := negotiationStrength(intent, s, p.PriceINR-s.CurrentINR)
+	if strength <= 0 || ceil <= value {
+		return value, guards
+	}
+	value += (ceil - value) * negotiationStepShare * strength
+	neg.Round = s.Rounds + 1
+	neg.Strength = round2(strength)
+	neg.UpliftINR = math.Max(0, math.Floor(value)-s.AnchorINR)
+	return value, guards
+}
+
+// negotiationStrength scores (0–1) how strong a case the new request makes,
+// from structured signals only. Asking is required; free text never counts.
+//
+//	asks for a better deal (or names a competing price)  0.4
+//	competing price below what they'd pay now            up to 0.4 (full at 10% cheaper)
+//	budget tighter than in the previous request          0.2
+func negotiationStrength(intent model.BuyIntent, s model.Session, payingNow float64) float64 {
+	if !intent.AsksBetterDeal && intent.CompetingPriceINR <= 0 {
+		return 0
+	}
+	st := 0.4
+	if c := intent.CompetingPriceINR; c > 0 && payingNow > 0 && c < payingNow {
+		st += 0.4 * clamp01((payingNow-c)/payingNow/0.10)
+	}
+	if intent.BudgetMaxINR > 0 && s.LastBudgetINR > 0 && intent.BudgetMaxINR < s.LastBudgetINR {
+		st += 0.2
+	}
+	return clamp01(st)
 }
 
 func dealID(intentID, productID string) string {

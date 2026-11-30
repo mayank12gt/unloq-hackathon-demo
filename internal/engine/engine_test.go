@@ -132,7 +132,7 @@ func TestSessionCeilingCapsReward(t *testing.T) {
 	pref := effectivePreference(ishita, nil, nil)
 	in := f.input(ishita)
 	free, _ := buildDeal(in, gym, c, pref)
-	in.Ceilings = map[string]float64{prod.ID: 100}
+	in.Sessions = map[string]model.Session{prod.ID: {AnchorINR: 100, CurrentINR: 100}}
 	capped, _ := buildDeal(in, gym, c, pref)
 	if free.Reward.TotalValueINR <= 100 {
 		t.Fatalf("test needs an uncapped reward above 100, got %v", free.Reward.TotalValueINR)

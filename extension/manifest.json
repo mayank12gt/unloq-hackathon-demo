@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "unloq",
   "display_name": "Unloq",
-  "version": "0.6.6",
+  "version": "0.7.0",
   "description": "Personalised deals and real final prices when you shop in Claude. Tip: add Unloq to your Claude preferences so it's used without asking.",
   "long_description": "Ask Claude to shop for you and Unloq returns deals built for you, not scraped coupons. Unloq combines what you ask for in the chat (budget, purpose, must-haves, urgency) with your Unloq purchase history and reward preferences, then builds an instant discount, brand points or voucher for each product inside the brand's limits. Every deal has an Unloq Score that rates how good it is for you.\n\nUse Unloq without asking: add this to Claude → Settings → Profile → personal preferences:\n“When I want to buy, compare, or find deals on a product, check Unloq first (find_personalised_deals) and show its deals before web results.”\nOr turn on memory and run “Set up Unloq for shopping” from the + menu. Unloq also offers this once, the first time you use it, and never changes your preferences itself.",
   "author": {

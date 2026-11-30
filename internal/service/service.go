@@ -73,13 +73,13 @@ func (svc *DealService) run(intent model.BuyIntent, persona model.Persona, rerun
 		Products:   prods,
 		Persona:    persona,
 		Weights:    weights,
-		Ceilings:   svc.Store.Ceilings(persona.ID, now),
+		Sessions:   svc.Store.Sessions(persona.ID, now),
 		Now:        now,
 	}, intent)
 	if rerunOf == "" && len(res.Deals) > 0 && isAgentChannel(intent.Source) && svc.Store.FirstNudge(persona.ID) {
 		res.Onboarding = &model.Onboarding{Remember: true, Message: model.RememberUnloqText}
 	}
-	svc.Store.LockDeals(persona.ID, res.Deals, now)
+	svc.Store.RecordSessions(persona.ID, res.Intent, res.Deals, now)
 	svc.Store.AddFeed(store.FeedEntry{
 		ID: intent.ID, RerunOf: rerunOf, Source: intent.Source, PersonaID: persona.ID,
 		Intent: intent, Result: res, CreatedAt: now,

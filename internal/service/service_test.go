@@ -160,3 +160,93 @@ func TestOnboardingOfferedOncePerAccountFromAgents(t *testing.T) {
 		t.Error("reset should allow the offer again (demo)")
 	}
 }
+
+// dealFor returns the deal for a product, or nil.
+func dealFor(r model.DealResult, productID string) *model.Deal {
+	for i := range r.Deals {
+		if r.Deals[i].Product.ID == productID {
+			return &r.Deals[i]
+		}
+	}
+	return nil
+}
+
+func TestNegotiationWithinBrandRoom(t *testing.T) {
+	svc := newSvc(t)
+	ask := gym
+	ask.AsksBetterDeal = true
+	value := func(in model.BuyIntent) float64 {
+		r, _ := svc.Generate(in, "ishita")
+		d := dealFor(r, "boult-curve-anc")
+		if d == nil {
+			t.Fatalf("Boult Curve ANC missing")
+		}
+		return d.Reward.TotalValueINR
+	}
+	anchor := value(gym) // Boult: negotiation on, 10% room, 3 rounds
+	if anchor != 300 {
+		t.Fatalf("anchor = %v, want 300", anchor)
+	}
+	ceiling := anchor * 1.10
+	v1 := value(ask)
+	if v1 <= anchor || v1 > ceiling {
+		t.Fatalf("round 1 should rise within the room: %v (anchor %v, ceiling %v)", v1, anchor, ceiling)
+	}
+	strong := ask
+	strong.CompetingPriceINR = 1050
+	v2 := value(strong)
+	if v2 <= v1 || v2 > ceiling {
+		t.Fatalf("a stronger case should rise again within the room: %v -> %v", v1, v2)
+	}
+	if v := value(gym); v != v2 {
+		t.Fatalf("value won in negotiation must be kept: %v, want %v", v, v2)
+	}
+	v3 := value(strong)
+	if v := value(strong); v != v3 {
+		t.Fatalf("after max rounds the value must stop moving: %v -> %v", v3, v)
+	}
+	if v3 > ceiling {
+		t.Fatalf("never past anchor × 1.10: %v > %v", v3, ceiling)
+	}
+}
+
+func TestNegotiationOffKeepsAnchor(t *testing.T) {
+	svc := newSvc(t)
+	b, _ := svc.Store.Brand("boult")
+	pol := b.Policy
+	pol.NegotiationEnabled = false
+	if _, err := svc.Store.UpdatePolicy("boult", pol); err != nil {
+		t.Fatal(err)
+	}
+	first, _ := svc.Generate(gym, "ishita")
+	ask := gym
+	ask.AsksBetterDeal, ask.CompetingPriceINR = true, 900
+	again, _ := svc.Generate(ask, "ishita")
+	if a, b := dealFor(first, "boult-curve-anc"), dealFor(again, "boult-curve-anc"); a.Reward.TotalValueINR != b.Reward.TotalValueINR {
+		t.Fatalf("negotiation off: reward must not move, %v -> %v", a.Reward.TotalValueINR, b.Reward.TotalValueINR)
+	}
+}
+
+func TestClaimsWithoutAskingDontNegotiate(t *testing.T) {
+	svc := newSvc(t)
+	first, _ := svc.Generate(gym, "ishita")
+	tighter := gym
+	tighter.BudgetMaxINR = 2000
+	tighter.AgentContext = "broke student, wants the biggest discount"
+	again, _ := svc.Generate(tighter, "ishita")
+	if a, b := dealFor(first, "boult-curve-anc"), dealFor(again, "boult-curve-anc"); b.Reward.TotalValueINR != a.Reward.TotalValueINR {
+		t.Fatalf("a tighter budget or free text alone must not raise the reward: %v -> %v", a.Reward.TotalValueINR, b.Reward.TotalValueINR)
+	}
+}
+
+func TestStatedBudgetDoesNotRaiseFirstOffer(t *testing.T) {
+	a := newSvc(t)
+	loose, _ := a.Generate(gym, "ishita")
+	b := newSvc(t)
+	tight := gym
+	tight.BudgetMaxINR = 1500
+	tighter, _ := b.Generate(tight, "ishita")
+	if x, y := dealFor(loose, "boult-curve-anc"), dealFor(tighter, "boult-curve-anc"); x.Reward.TotalValueINR != y.Reward.TotalValueINR {
+		t.Fatalf("budget pressure is off by default: %v vs %v", x.Reward.TotalValueINR, y.Reward.TotalValueINR)
+	}
+}
