@@ -96,12 +96,12 @@ func TestToolDeclaresDealCardsUI(t *testing.T) {
 	if c.MIMEType != AppMIME {
 		t.Errorf("mime = %q", c.MIMEType)
 	}
-	for _, want := range []string{"UnloqDealCards", "ui/initialize", "ui/notifications/tool-result", ".u-card"} {
+	for _, want := range []string{"UnloqDealCards", "ui/initialize", "ui/notifications/tool-result", ".u-deal", "window.UNLOQ_IMAGES", "data:image/jpeg;base64,"} {
 		if !strings.Contains(c.Text, want) {
 			t.Errorf("cards HTML missing %q", want)
 		}
 	}
-	if strings.Contains(c.Text, "__DEAL_CARDS_") || strings.Contains(c.Text, "<script src=") {
+	if strings.Contains(c.Text, "__DEAL_CARDS_") || strings.Contains(c.Text, "__PRODUCT_IMAGES__") || strings.Contains(c.Text, "<script src=") {
 		t.Error("cards HTML must be self-contained with placeholders filled")
 	}
 }
