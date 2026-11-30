@@ -123,7 +123,7 @@ type Persona struct {
 	ID               string                  `json:"id"`
 	Name             string                  `json:"name"`
 	AccountID        string                  `json:"account_id"`
-	Bio              string                  `json:"bio"`
+	Bio              string                  `json:"bio,omitempty"`
 	BrandHistory     map[string]BrandHistory `json:"brand_history"`
 	RewardPref       map[RewardType]float64  `json:"reward_pref"`       // relative weights
 	PriceSensitivity float64                 `json:"price_sensitivity"` // 0..1

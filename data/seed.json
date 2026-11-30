@@ -163,7 +163,6 @@
       "id": "mayank",
       "name": "Mayank",
       "account_id": "UNQ-1001",
-      "bio": "Gym regular in Bengaluru. Repeat Hammer buyer. Collects reward points and rarely chases discounts.",
       "brand_history": {
         "hammer": {"orders": 2, "spend_inr": 5998, "days_since_last_order": 40},
         "noise": {"orders": 1, "spend_inr": 3999, "days_since_last_order": 120}
@@ -175,7 +174,6 @@
       "id": "ishita",
       "name": "Ishita",
       "account_id": "UNQ-1002",
-      "bio": "College student in Pune, new to Unloq. Very price-sensitive and wants savings upfront.",
       "brand_history": {},
       "reward_pref": {"discount": 0.75, "voucher": 0.15, "points": 0.10},
       "price_sensitivity": 0.9
@@ -184,7 +182,6 @@
       "id": "manideep",
       "name": "Manideep",
       "account_id": "UNQ-1003",
-      "bio": "Marketing lead in Mumbai. Bought Sony a while ago but has gone quiet. Runs on weekends and loves vouchers.",
       "brand_history": {
         "sony": {"orders": 1, "spend_inr": 8990, "days_since_last_order": 220},
         "asics": {"orders": 2, "spend_inr": 10498, "days_since_last_order": 60}

@@ -53,7 +53,6 @@ h3 { font-size: 13px; margin: 0; color: var(--muted); font-weight: 600; text-tra
 .btn.ghost { background: none; }
 .demo-body { display: none; margin-top: 12px; }
 .demo.open .demo-body { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(300px, 1.3fr) auto; gap: 18px; align-items: start; }
-.bio { color: var(--muted); font-size: 13px; margin-top: 4px; }
 
 /* Layout */
 .grid { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 14px; align-items: start; }
@@ -256,7 +255,6 @@ function renderPersonaEditor() {
   $("personaEditor").innerHTML = `
     <div>
       <h3>Editing ${esc(p.name)} <span class="tag">${esc(p.account_id)}</span></h3>
-      <div class="bio">${esc(p.bio)}</div>
       <div class="field"><label>Price sensitivity</label><output id="psOut">${(p.price_sensitivity * 100).toFixed(0)}%</output>
         <input type="range" id="ps" min="0" max="1" step="0.05" value="${p.price_sensitivity}"></div>
       <h3 style="margin-top:10px">Reward preference</h3>

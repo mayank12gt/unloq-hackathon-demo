@@ -128,7 +128,7 @@ func runDemo(args []string) {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
 		}
-		fmt.Printf("\n── %s ── %s\n", p.Name, p.Bio)
+		fmt.Printf("\n── %s (%s) ──\n", p.Name, p.AccountID)
 		for _, d := range res.Deals {
 			var parts []string
 			for _, c := range d.Reward.Components {
