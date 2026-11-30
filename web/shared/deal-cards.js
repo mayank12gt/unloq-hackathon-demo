@@ -80,6 +80,13 @@
     const l = level(score);
     return `<span class="u-meter" aria-hidden="true">${[0, 1, 2].map((i) => `<i style="background:${i < l.bars ? l.color : "var(--u-line-strong)"}"></i>`).join("")}</span>`;
   };
+  // Circular Unloq Score: ring filled to the score, coloured by level.
+  const ring = (score) => {
+    const r = 21, c = 2 * Math.PI * r, f = Math.max(0, Math.min(100, score)) / 100;
+    return `<svg class="u-ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="${r}" fill="none" stroke="var(--u-line-strong)" stroke-width="3.5"/>
+      <circle cx="24" cy="24" r="${r}" fill="none" stroke="${level(score).color}" stroke-width="3.5" stroke-linecap="round"
+        stroke-dasharray="${(c * f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 24 24)"/></svg>`;
+  };
   const loyal = (d) => (d.why || []).some((w) => /ordered from/i.test(w));
 
   function card(d, i) {
@@ -90,17 +97,17 @@
     return `<article class="u-deal" role="listitem" data-i="${i}">
       <div class="u-photo">${photo(d)}
         ${i === 0 ? `<span class="u-top">Top pick</span>` : ""}
-        <button type="button" class="u-score" data-why="${i}" aria-expanded="false" aria-label="Unloq Score ${s}, ${level(s).label}. Show why">
-          <span class="u-score-row">${meter(s)}<b class="num">${s}</b></span><span class="u-score-cap">Unloq Score</span>
+        <button type="button" class="u-score" data-why="${i}" aria-expanded="false" aria-label="Unloq Score ${s} out of 100, ${level(s).label}. Show why" title="Unloq Score: tap to see why">
+          ${ring(s)}<span class="u-score-num num">${s}</span><span class="u-score-cap">score</span>
         </button>
-      </div>
-      <div class="u-coupon">
-        <div class="u-coupon-top"><span class="u-amt num">${x.amt}</span><span class="u-cap">${x.cap}</span></div>
-        <div class="u-coupon-line num">${x.line}</div>
       </div>
       <div class="u-body">
         <div class="u-brand"><span>${esc(d.brand.name)}</span>${tag}</div>
         <div class="u-name">${esc(d.product.name)}</div>
+        <div class="u-coupon">
+          <div class="u-coupon-top"><span class="u-amt num">${x.amt}</span><span class="u-cap">${x.cap}</span></div>
+          <div class="u-coupon-line num">${x.line}</div>
+        </div>
         <div class="u-pay num">You pay <b>${inr(d.final_price)}</b>${discount ? ` <s>${inr(d.product.price_inr)}</s>` : ""}</div>
       </div>
       <div class="u-foot"><button type="button" class="u-btn primary u-get" data-cta="${i}">Get deal</button></div>
@@ -115,7 +122,7 @@
       const pts = ((s.breakdown || {})[k] || 0);
       return `<div class="u-factor"><div class="u-factor-row"><span>${label}</span><span class="num">+${pts.toFixed(0)}</span></div><div class="u-bar"><b style="width:${sig}%"></b></div></div>`;
     }).join("");
-    return `<div class="u-why-head"><span class="u-score-row">${meter(s.total || 0)}<b class="num">${s.total || 0}</b></span><span class="u-why-title">Why this score</span>
+    return `<div class="u-why-head"><span class="u-why-title">Unloq Score <b class="num">${s.total || 0}</b></span>
         <button type="button" class="u-x" data-close aria-label="Close">${ICON_X}</button></div>
       <div class="u-factors">${factors}</div>
       <ul class="u-reasons">${(d.why || []).map((w) => `<li>${ICON_CHECK}<span>${esc(w)}</span></li>`).join("")}</ul>`;
