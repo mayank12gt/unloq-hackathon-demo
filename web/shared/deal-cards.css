@@ -35,7 +35,6 @@
   letter-spacing: -0.14px;
   color: var(--u-ink);
   -webkit-font-smoothing: antialiased;
-  max-width: 640px;
 }
 .unloq.dark {
   --u-page: oklch(20.9% .004 264.477);
@@ -65,119 +64,118 @@
 :where(.unloq) :where(p, ul) { margin: 0; }
 .unloq .num { font-variant-numeric: tabular-nums; }
 
-/* Card shell */
-.u-card { background: var(--u-surface); border-radius: 12px; box-shadow: var(--u-shadow-card); overflow: hidden;
+/* Frame: header + rail of equal deal cards */
+.u-frame { background: var(--u-inset); border-radius: 14px; box-shadow: var(--u-shadow-card); overflow: hidden;
   animation: u-fade 220ms ease-out both; }
-.u-card.still { animation: none; }
 @keyframes u-fade { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
 
-.u-head { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--u-line-soft); }
+.u-head { display: flex; align-items: center; gap: 8px; padding: 11px 14px 10px; }
 .u-logo { width: 16px; height: 16px; border-radius: 5px; display: grid; place-items: center; flex: none;
   background: var(--u-accent); color: #fff; font-size: 9.5px; font-weight: 700; letter-spacing: 0; }
-.u-head-title { font-size: 12.5px; font-weight: 500; }
+.u-head-title { font-size: 12.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .u-head-ctx { margin-left: auto; font-size: 12px; color: var(--u-ink-3); white-space: nowrap; }
+.u-nav { display: inline-flex; gap: 4px; margin-left: 6px; }
+.u-nav[hidden] { display: none; }
+.u-navbtn { width: 24px; height: 24px; display: grid; place-items: center; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--u-surface); color: var(--u-ink-2); box-shadow: var(--u-shadow-btn); transition: opacity 150ms, transform 150ms; }
+.u-navbtn:active { transform: scale(0.94); }
+.u-navbtn:disabled { opacity: .35; cursor: default; }
 
-/* Product art */
-.u-art, .u-tile-art { display: grid; place-items: center; border-radius: 10px; color: var(--b);
-  background: color-mix(in srgb, var(--b) 11%, var(--u-surface)); overflow: hidden; }
-.u-art svg, .u-tile-art svg { width: 58%; height: 58%; }
-.u-art.photo, .u-tile-art.photo { background: var(--u-inset); }
-.u-art img, .u-tile-art img { width: 100%; height: 100%; object-fit: contain; }
+.u-rail { display: grid; grid-auto-flow: column; grid-auto-columns: 196px; gap: 10px; overflow-x: auto;
+  padding: 2px 14px 14px; scroll-snap-type: x mandatory; scroll-padding: 0 14px; scrollbar-width: none; }
+.u-rail::-webkit-scrollbar { display: none; }
 
-/* Hero */
-.u-hero { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 16px; padding: 14px; }
-.u-hero.swap { animation: u-fade 220ms ease-out both; }
-.u-art { width: 128px; height: 128px; }
-.u-info { min-width: 0; display: flex; flex-direction: column; }
-.u-brandline { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 500; color: var(--u-ink-2); }
-.u-avatar { width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; flex: none;
-  color: #fff; font-size: 9px; font-weight: 600; letter-spacing: 0; }
-.u-tag { margin-left: 2px; height: 20px; padding: 0 7px; display: inline-flex; align-items: center; border-radius: 999px;
-  font-size: 11.5px; font-weight: 500; color: var(--u-ink-2); background: var(--u-field); box-shadow: var(--u-shadow-hairline); }
-.u-title { margin-top: 4px; font-size: 15px; font-weight: 600; letter-spacing: -0.2px; line-height: 1.3; }
-.u-meta { display: flex; gap: 12px; margin-top: 2px; font-size: 12px; color: var(--u-ink-3); }
+/* One deal card. The coupon is the loud part; the notches mark its tear line. */
+.u-deal { --cut: 202px; display: flex; flex-direction: column; min-width: 0; overflow: hidden; scroll-snap-align: start;
+  position: relative; background: var(--u-surface); border-radius: 12px;
+  -webkit-mask: radial-gradient(circle 7px at 0 var(--cut), #0000 97%, #000) left / 51% 100% no-repeat,
+                radial-gradient(circle 7px at 100% var(--cut), #0000 97%, #000) right / 51% 100% no-repeat;
+          mask: radial-gradient(circle 7px at 0 var(--cut), #0000 97%, #000) left / 51% 100% no-repeat,
+                radial-gradient(circle 7px at 100% var(--cut), #0000 97%, #000) right / 51% 100% no-repeat;
+}
+/* Ring drawn above the photo and coupon so selection outlines the whole card. */
+.u-deal::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 0 0 1px var(--u-line); transition: box-shadow 150ms; }
+.u-deal.on::after { box-shadow: inset 0 0 0 2px var(--u-accent); }
 
-/* The deal: a coupon ticket, the one loud element */
-.u-ticket { --notch: 128px; display: flex; align-items: stretch; max-width: 380px; margin-top: 12px; border-radius: 10px;
+.u-photo { position: relative; height: 132px; background: var(--u-field); flex: none; }
+.u-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.u-art { width: 100%; height: 100%; display: grid; place-items: center; color: var(--b); background: color-mix(in srgb, var(--b) 11%, var(--u-surface)); }
+.u-art svg { width: 46%; height: 46%; }
+.u-tags { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; flex-wrap: wrap; gap: 4px; }
+.u-tag { height: 20px; padding: 0 7px; display: inline-flex; align-items: center; border-radius: 999px; font-size: 11px; font-weight: 500;
+  color: var(--u-ink); background: color-mix(in srgb, var(--u-surface) 88%, transparent); box-shadow: var(--u-shadow-hairline);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.u-tag.top { background: var(--u-accent); color: #fff; box-shadow: none; }
+
+.u-coupon { height: 70px; flex: none; display: flex; flex-direction: column; justify-content: center; padding: 0 12px;
   background: var(--u-green-tint); color: var(--u-green-ink);
-  -webkit-mask: radial-gradient(circle 7px at var(--notch) 0, #0000 97%, #000) top / 100% 51% no-repeat,
-                radial-gradient(circle 7px at var(--notch) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
-          mask: radial-gradient(circle 7px at var(--notch) 0, #0000 97%, #000) top / 100% 51% no-repeat,
-                radial-gradient(circle 7px at var(--notch) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat; }
-.u-ticket.single { -webkit-mask: none; mask: none; align-self: flex-start; }
-.u-ticket-main { width: var(--notch); flex: none; display: flex; flex-direction: column; justify-content: center; padding: 10px 14px; }
-.u-ticket.single .u-ticket-main { width: auto; flex-direction: row; align-items: baseline; gap: 6px; }
-.u-ticket-amt { font-size: 24px; font-weight: 650; letter-spacing: -0.6px; line-height: 1.1; }
-.u-ticket-cap { font-size: 12px; font-weight: 500; opacity: .85; }
-.u-ticket-split { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 10px 14px;
-  border-left: 1.5px dashed color-mix(in oklch, var(--u-green) 40%, transparent); font-size: 12.5px; font-weight: 500; }
-.u-price { margin-top: 10px; font-size: 12.5px; color: var(--u-ink-2); }
-.u-price b { font-size: 15px; font-weight: 600; color: var(--u-ink); margin-left: 2px; }
-.u-price s { color: var(--u-ink-3); margin-left: 4px; }
+  border-bottom: 1.5px dashed color-mix(in srgb, var(--u-green) 45%, transparent); }
+.u-coupon-top { display: flex; align-items: baseline; gap: 5px; }
+.u-amt { font-size: 25px; font-weight: 650; letter-spacing: -0.7px; line-height: 1.1; }
+.u-cap { font-size: 12.5px; font-weight: 600; }
+.u-coupon-line { margin-top: 2px; font-size: 12px; font-weight: 500; opacity: .88; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.u-body { flex: 1; padding: 10px 12px 0; }
+.u-brand { font-size: 11.5px; font-weight: 500; color: var(--u-ink-3); }
+.u-name { margin-top: 1px; font-size: 13px; font-weight: 600; line-height: 1.35; min-height: 2.7em;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.u-pay { margin-top: 6px; font-size: 12px; color: var(--u-ink-2); }
+.u-pay b { font-size: 13px; font-weight: 600; color: var(--u-ink); margin-left: 1px; }
+.u-pay s { color: var(--u-ink-3); margin-left: 3px; }
+
+.u-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px 12px; }
+.u-score { display: inline-flex; align-items: center; gap: 6px; height: 27px; padding: 0 9px 0 8px; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--u-field); box-shadow: var(--u-shadow-hairline); font-size: 12.5px; transition: background-color 150ms, transform 150ms; }
+.u-score b { font-weight: 600; }
+.u-score:hover { background: var(--u-hover); }
+.u-score[aria-expanded="true"] { background: var(--u-accent-tint); box-shadow: 0 0 0 1px color-mix(in srgb, var(--u-accent) 30%, transparent); }
+.u-score:active { transform: scale(0.96); }
 
 /* 3-bar Unloq Score meter */
 .u-meter { display: inline-flex; align-items: flex-end; gap: 2px; flex: none; }
 .u-meter i { display: block; width: 4px; height: 10px; border-radius: 999px; }
 
-/* Score breakdown (opens on Why) */
-.u-expand { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 300ms var(--u-ease), opacity 300ms var(--u-ease); }
-.u-expand.open { grid-template-rows: 1fr; opacity: 1; }
-.u-expand > div { overflow: hidden; }
-.u-panel { border-top: 1px solid var(--u-line); background: var(--u-inset); padding: 12px 14px 14px; }
-.u-label { font-size: 11.5px; font-weight: 500; color: var(--u-ink-3); margin-bottom: 6px; }
-.u-factor { display: grid; grid-template-columns: minmax(0, 1fr) 96px 28px; align-items: center; gap: 10px; padding: 3px 0; font-size: 12.5px; }
-.u-factor span:first-child { color: var(--u-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.u-factor span:last-child { text-align: right; color: var(--u-ink-2); font-size: 12px; }
-.u-bar { height: 4px; border-radius: 999px; background: var(--u-line-strong); overflow: hidden; }
-.u-bar b { display: block; height: 100%; border-radius: 999px; background: var(--u-accent); }
-.u-reasons { list-style: none; padding: 0; margin-top: 10px; display: flex; flex-direction: column; gap: 4px; }
-.u-reasons li { display: flex; gap: 8px; font-size: 12.5px; }
-.u-reasons svg { flex: none; margin-top: 3px; color: var(--u-ink-3); }
-
-/* Footer */
-.u-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--u-line-soft); }
-.u-score { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 500; color: var(--u-ink-2); white-space: nowrap; }
-.u-score b { color: var(--u-ink); font-weight: 600; }
-.u-actions { display: inline-flex; align-items: center; gap: 8px; margin-right: -2px; flex: none; }
+/* Buttons */
 .u-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 27px; padding: 0 11px; border: 0; border-radius: 999px;
   font-size: 12.5px; font-weight: 500; cursor: pointer; user-select: none; background: var(--u-surface); box-shadow: var(--u-shadow-btn);
   transition: transform 150ms ease-out, background-color 150ms ease-out; }
 .u-btn:hover { background: var(--u-inset); }
-.u-btn[aria-expanded="true"] { background: var(--u-hover); }
 .u-btn:active { transform: scale(0.96); }
-.u-btn.primary { background: var(--u-accent); color: #fff; padding: 0 12px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14); }
+.u-btn.primary { background: var(--u-accent); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14); }
 .u-btn.primary:hover { background: var(--u-accent-ink); }
-.unloq.dark .u-btn.primary:hover { background: color-mix(in oklch, var(--u-accent) 88%, white); }
+.unloq.dark .u-btn.primary:hover { background: color-mix(in srgb, var(--u-accent) 88%, white); }
+.u-btn:focus-visible, .u-score:focus-visible, .u-navbtn:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--u-surface), 0 0 0 4px var(--u-accent); }
 
-/* More deals */
-.u-more { border-top: 1px solid var(--u-line); padding: 10px 14px 14px; }
-.u-tiles { display: grid; grid-template-columns: repeat(4, minmax(118px, 1fr)); gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory;
-  margin: 0 -4px; padding: 2px 4px 4px; }
-.u-tile { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 6px 6px 8px; border: 0; border-radius: 10px; background: none;
-  text-align: left; cursor: pointer; scroll-snap-align: start; transition: background-color 100ms; }
-.u-tile:hover { background: var(--u-hover); }
-.u-tile-art { width: 100%; aspect-ratio: 16 / 10; margin-bottom: 6px; }
-.u-tile-art svg { width: 50%; height: 50%; }
-.u-tile-amt { font-size: 13px; font-weight: 600; color: var(--u-green-ink); }
-.u-tile-name { font-size: 12.5px; line-height: 1.35; color: var(--u-ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.7em; }
-.u-tile-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 2px; font-size: 12px; color: var(--u-ink-2); }
-.u-tile-score { display: inline-flex; align-items: center; gap: 5px; }
-
-.u-btn:focus-visible, .u-tile:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--u-surface), 0 0 0 4px var(--u-accent); }
+/* Why panel (one, shared by all cards) */
+.u-expand { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 300ms var(--u-ease), opacity 300ms var(--u-ease); }
+.u-expand.open { grid-template-rows: 1fr; opacity: 1; }
+.u-expand > div { overflow: hidden; }
+.u-panel { margin: 0 14px 14px; padding: 12px 14px; background: var(--u-surface); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--u-line); }
+.u-why-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; font-size: 13px; color: var(--u-ink-2); }
+.u-why-head b { color: var(--u-ink); font-weight: 600; }
+.u-why-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 8px 24px; align-items: start; }
+.u-factor { display: grid; grid-template-columns: minmax(0, 1fr) 72px 26px; align-items: center; gap: 10px; padding: 3px 0; font-size: 12.5px; }
+.u-factor span:first-child { color: var(--u-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.u-factor span:last-child { text-align: right; color: var(--u-ink-2); font-size: 12px; }
+.u-bar { height: 4px; border-radius: 999px; background: var(--u-line-strong); overflow: hidden; }
+.u-bar b { display: block; height: 100%; border-radius: 999px; background: var(--u-accent); }
+.u-reasons { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.u-reasons li { display: flex; gap: 8px; font-size: 12.5px; line-height: 1.45; }
+.u-reasons svg { flex: none; margin-top: 3px; color: var(--u-ink-3); }
 
 /* Caption, empty, loading */
 .u-caption { margin: 8px 2px 0; font-size: 11.5px; color: var(--u-ink-3); }
-.u-empty { padding: 14px; color: var(--u-ink-2); font-size: 13px; }
+.u-empty { padding: 4px 14px 16px; color: var(--u-ink-2); font-size: 13px; }
 .u-loading { display: flex; align-items: center; gap: 8px; padding: 14px; color: var(--u-ink-2); font-size: 13px; }
 .u-dots { display: inline-grid; grid-template-columns: repeat(3, 3px); gap: 2px; }
 .u-dots i { width: 3px; height: 3px; border-radius: 1px; background: var(--u-ink-2); animation: u-blink 1.2s infinite; }
 .u-dots i:nth-child(2) { animation-delay: .15s; } .u-dots i:nth-child(3) { animation-delay: .3s; }
 @keyframes u-blink { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
 
-@media (max-width: 520px) {
-  .u-hero { grid-template-columns: 84px minmax(0, 1fr); gap: 12px; }
-  .u-art { width: 84px; height: 84px; }
-  .u-ticket { --notch: 104px; }
-  .u-tiles { grid-template-columns: repeat(4, 132px); }
+@media (max-width: 560px) {
+  .u-why-grid { grid-template-columns: 1fr; }
+  .u-rail { grid-auto-columns: 176px; }
+  .u-deal { --cut: 190px; } .u-photo { height: 120px; }
 }
 @media (prefers-reduced-motion: reduce) { .unloq * { animation: none !important; transition: none !important; } }

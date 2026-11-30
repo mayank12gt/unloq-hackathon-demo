@@ -28,5 +28,6 @@ go run ./cmd/unloq demo                   # print deals for each persona in the 
 | `internal/api` | REST API used by the console, the MCP adapter, and any custom chat |
 | `internal/mcpserver` | MCP tool `find_personalised_deals` plus the `ui://` deal-cards resource |
 | `web/` | Shared deal-card renderer, MCP App page, merchant console |
+| `web/img/products/` | Product photos from Wikimedia Commons (credits and licences in `CREDITS.md`) |
 | `data/seed.json` | Categories, brands and policies, products, personas, weights (data only, so it's extendable) |
 | `extension/` | Claude Desktop extension manifest and icon |

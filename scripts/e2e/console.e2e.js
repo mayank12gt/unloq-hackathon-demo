@@ -18,7 +18,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   page.on("dialog", (d) => d.accept());
   await page.goto(BASE + "/console");
   await page.waitForSelector(".fi");
-  const top = await page.$eval("#cards .u-title", (e) => e.textContent);
+  const top = await page.$eval("#cards .u-deal .u-name", (e) => e.textContent);
   check("feed shows Priya's intent with Hammer on top", top === "Hammer Bash Sport", top);
 
   // 1. Persona edit: Priya prefers vouchers now -> Save & re-run
@@ -29,7 +29,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await page.click("#savePersonaRerun");
   await page.waitForSelector(".diff");
   await sleep(300);
-  const ticket = await page.$eval("#cards .u-hero .u-ticket", (e) => e.innerText.replace(/\s+/g, " "));
+  const ticket = await page.$eval("#cards .u-deal .u-coupon", (e) => e.innerText.replace(/\s+/g, " "));
   check("persona edit + re-run: Hammer reward becomes voucher-led", /voucher/i.test(ticket), ticket);
   await page.screenshot({ path: OUT + "/e2e-persona.png" });
 
