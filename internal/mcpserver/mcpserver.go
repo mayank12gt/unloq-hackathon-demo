@@ -41,10 +41,11 @@ var cardsUIMeta = mcp.Meta{"ui": map[string]any{
 }}
 
 const (
-	ToolName  = "find_personalised_deals"
-	Version   = "0.3.0"
-	AppMIME   = "text/html;profile=mcp-app"
-	toolTitle = "Shopping: personalised deals & best prices (Unloq)"
+	PromptSetup = "set_up_unloq_shopping"
+	ToolName    = "find_personalised_deals"
+	Version     = "0.4.0"
+	AppMIME     = "text/html;profile=mcp-app"
+	toolTitle   = "Shopping: personalised deals & best prices (Unloq)"
 )
 
 type Config struct {
@@ -92,6 +93,17 @@ func (s *Server) Build(ctx context.Context) *mcp.Server {
 			"ui/resourceUri": CardsURI,
 		},
 	}, s.handle)
+	// A user-invoked setup prompt (Claude lists it under the extension in the + menu).
+	srv.AddPrompt(&mcp.Prompt{
+		Name:        PromptSetup,
+		Title:       "Set up Unloq for shopping",
+		Description: "Ask your assistant to check Unloq first whenever you shop.",
+	}, func(ctx context.Context, req *mcp.GetPromptRequest) (*mcp.GetPromptResult, error) {
+		return &mcp.GetPromptResult{
+			Description: "Make Unloq your default for shopping",
+			Messages:    []*mcp.PromptMessage{{Role: "user", Content: &mcp.TextContent{Text: model.RememberUnloqText}}},
+		}, nil
+	})
 	srv.AddResource(&mcp.Resource{
 		URI:         CardsURI,
 		Name:        "unloq-deal-cards",

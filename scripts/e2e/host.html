@@ -1,0 +1,18 @@
+<!doctype html><html><body style="margin:0;padding:16px;background:#262624">
+<iframe id="f" src="http://localhost:8080/cards/deals.html" style="width:720px;height:300px;border:0;display:block"></iframe>
+<script>
+window.__msgs = [];
+const f = document.getElementById("f");
+const send = (m) => f.contentWindow.postMessage(m, "*");
+window.addEventListener("message", async (e) => {
+  const m = e.data; if (!m || m.jsonrpc !== "2.0") return;
+  if (m.method === "ui/initialize") send({ jsonrpc: "2.0", id: m.id, result: { protocolVersion: "2026-01-26", hostInfo: { name: "claude-desktop", version: "1" }, hostContext: { theme: "dark" } } });
+  else if (m.method === "ui/notifications/initialized") {
+    const r = await fetch("http://localhost:8080/api/v1/buy-intents", { method: "POST", headers: { "Content-Type": "application/json", "X-Unloq-User": "UNQ-1001", "X-Unloq-Source": "claude-desktop" },
+      body: JSON.stringify({ query: "best headphones under 5k for the gym", category: "headphones", budget_max: 5000, must_have: ["sweatproof", "mic"] }) }).then((x) => x.json());
+    send({ jsonrpc: "2.0", method: "ui/notifications/tool-result", params: { content: [{ type: "text", text: "..." }], structuredContent: r } });
+  } else if (m.method === "ui/notifications/size-changed") f.style.height = m.params.height + "px";
+  else if (m.method === "ui/message") { window.__msgs.push(m.params); send({ jsonrpc: "2.0", id: m.id, result: {} }); }
+  else if (m.id !== undefined) send({ jsonrpc: "2.0", id: m.id, result: {} });
+});
+</script></body></html>

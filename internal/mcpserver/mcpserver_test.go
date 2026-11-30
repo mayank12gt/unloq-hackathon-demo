@@ -105,3 +105,25 @@ func TestToolDeclaresDealCardsUI(t *testing.T) {
 		t.Error("cards HTML must be self-contained with placeholders filled")
 	}
 }
+
+func TestFirstTimeNudgeAndSetupPrompt(t *testing.T) {
+	cs, _ := connect(t, "", "UNQ-1001")
+	ctx := context.Background()
+	args := map[string]any{"query": "gym headphones under 5k", "category": "headphones", "budget_max": 5000}
+	first, _ := cs.CallTool(ctx, &mcp.CallToolParams{Name: ToolName, Arguments: args})
+	if !strings.Contains(first.Content[0].(*mcp.TextContent).Text, "First time this buyer has used Unloq") {
+		t.Error("first result should ask the model to offer remembering Unloq")
+	}
+	second, _ := cs.CallTool(ctx, &mcp.CallToolParams{Name: ToolName, Arguments: args})
+	if strings.Contains(second.Content[0].(*mcp.TextContent).Text, "First time this buyer") {
+		t.Error("nudge must appear only once")
+	}
+	prompts, err := cs.ListPrompts(ctx, nil)
+	if err != nil || len(prompts.Prompts) != 1 || prompts.Prompts[0].Name != PromptSetup {
+		t.Fatalf("setup prompt not listed: %v %+v", err, prompts)
+	}
+	got, err := cs.GetPrompt(ctx, &mcp.GetPromptParams{Name: PromptSetup})
+	if err != nil || got.Messages[0].Content.(*mcp.TextContent).Text != model.RememberUnloqText {
+		t.Fatalf("setup prompt content wrong: %v", err)
+	}
+}

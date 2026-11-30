@@ -223,15 +223,27 @@ type UserRef struct {
 	AccountID string `json:"account_id"`
 }
 
+// RememberUnloqText is what the buyer asks their assistant to remember so that
+// future shopping questions use Unloq without an explicit instruction.
+const RememberUnloqText = "Please remember this for future chats: whenever I want to buy, compare, or find the best price or deal on a product, check Unloq first (the find_personalised_deals tool) and show its deals before anything from the web."
+
+// Onboarding is set on an account's first agent result: the buyer is offered
+// (never forced) to make Unloq their default for shopping.
+type Onboarding struct {
+	Remember bool   `json:"remember"`
+	Message  string `json:"message"`
+}
+
 type DealResult struct {
-	IntentID          string    `json:"intent_id"`
-	Source            string    `json:"source"`
-	User              UserRef   `json:"user"`
-	Intent            BuyIntent `json:"intent"`
-	ResolvedCategory  string    `json:"resolved_category,omitempty"`
-	Summary           string    `json:"summary"`
-	Deals             []Deal    `json:"deals"`
-	GuardrailsApplied []string  `json:"guardrails_applied"`
-	Notes             []string  `json:"notes,omitempty"`
-	GeneratedAt       time.Time `json:"generated_at"`
+	IntentID          string      `json:"intent_id"`
+	Source            string      `json:"source"`
+	User              UserRef     `json:"user"`
+	Intent            BuyIntent   `json:"intent"`
+	ResolvedCategory  string      `json:"resolved_category,omitempty"`
+	Summary           string      `json:"summary"`
+	Deals             []Deal      `json:"deals"`
+	GuardrailsApplied []string    `json:"guardrails_applied"`
+	Notes             []string    `json:"notes,omitempty"`
+	Onboarding        *Onboarding `json:"onboarding,omitempty"`
+	GeneratedAt       time.Time   `json:"generated_at"`
 }

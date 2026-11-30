@@ -132,3 +132,31 @@ func dominantType(d *model.Deal) model.RewardType {
 	}
 	return best
 }
+
+func TestOnboardingOfferedOncePerAccountFromAgents(t *testing.T) {
+	svc := newSvc(t)
+	api := gym
+	api.Source = "api"
+	if r, _ := svc.Generate(api, "priya"); r.Onboarding != nil {
+		t.Fatal("API calls must not carry the onboarding offer")
+	}
+	agent := gym
+	agent.Source = "claude-desktop"
+	first, _ := svc.Generate(agent, "priya")
+	if first.Onboarding == nil || !first.Onboarding.Remember || first.Onboarding.Message != model.RememberUnloqText {
+		t.Fatalf("first agent result should offer onboarding: %+v", first.Onboarding)
+	}
+	if again, _ := svc.Generate(agent, "priya"); again.Onboarding != nil {
+		t.Error("onboarding must be offered only once per account")
+	}
+	if rahul, _ := svc.Generate(agent, "rahul"); rahul.Onboarding == nil {
+		t.Error("each account gets its own first-time offer")
+	}
+	if _, after, _ := svc.Rerun(first.IntentID); after.Onboarding != nil {
+		t.Error("re-runs must not carry the onboarding offer")
+	}
+	_ = svc.Store.Reset()
+	if r, _ := svc.Generate(agent, "priya"); r.Onboarding == nil {
+		t.Error("reset should allow the offer again (demo)")
+	}
+}

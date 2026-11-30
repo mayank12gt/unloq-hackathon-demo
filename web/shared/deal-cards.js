@@ -150,10 +150,19 @@
       root.innerHTML = shell(`<div class="u-frame">${head}<div class="u-empty">No Unloq deals match this request yet. Try a higher budget or fewer must-haves.</div></div>`);
       return;
     }
+    // One-time offer to make Unloq the default for shopping. Only where the host
+    // can post a message into the chat (opts.onRemember); never automatic.
+    const host = opts.hostName || "your assistant";
+    const ob = result.onboarding;
+    const nudge = ob && ob.remember && opts.onRemember ? `<div class="u-nudge" role="region" aria-label="Make Unloq your default">
+        <span class="u-nudge-text">Want ${esc(host)} to check Unloq automatically whenever you shop?</span>
+        <span class="u-nudge-actions"><button type="button" class="u-btn" data-nudge="no">Not now</button>
+        <button type="button" class="u-btn primary" data-nudge="yes">Remember this</button></span></div>` : "";
     const until = new Date(deals[0].valid_until).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
     root.innerHTML = shell(`<div class="u-frame">
         ${head}
         <div class="u-rail" role="list" aria-label="Unloq deals">${deals.map(card).join("")}</div>
+        ${nudge}
       </div>
       <p class="u-caption">Prices include your instant discount. Valid until ${esc(until)}.</p>`);
 
@@ -189,6 +198,19 @@
       setOpen(b.getAttribute("aria-expanded") === "true" ? -1 : i);
     });
     root.querySelectorAll("[data-close]").forEach((b) => b.onclick = () => setOpen(-1));
+    const nudgeEl = root.querySelector(".u-nudge");
+    if (nudgeEl) {
+      nudgeEl.querySelector('[data-nudge="no"]').onclick = () => { nudgeEl.remove(); resize(); };
+      nudgeEl.querySelector('[data-nudge="yes"]').onclick = async (e) => {
+        e.currentTarget.disabled = true;
+        const ok = await Promise.resolve(opts.onRemember(ob.message)).catch(() => false);
+        nudgeEl.innerHTML = ok
+          ? `<span class="u-nudge-text">${ICON_CHECK} Asked ${esc(host)} to remember. Next time just ask about a product.</span>`
+          : `<span class="u-nudge-text">Couldn't send it automatically. Tell ${esc(host)}: “${esc(ob.message)}”</span>`;
+        nudgeEl.classList.add("done");
+        resize();
+      };
+    }
     root.querySelectorAll("[data-cta]").forEach((b) => b.onclick = () => open(deals[+b.dataset.cta].cta_url));
     resize();
   }

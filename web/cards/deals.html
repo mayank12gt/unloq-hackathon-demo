@@ -62,9 +62,20 @@ body { padding: 4px 4px 10px; }
     request("ui/open-link", { url }).catch(() => window.open(url, "_blank", "noopener"));
   }
 
+  // Post a message into the chat as the user (MCP Apps ui/message). Used only
+  // when the user clicks "Remember this" on the one-time Unloq nudge.
+  let hostName = "";
+  function onRemember(text) {
+    if (!embedded) return Promise.resolve(false);
+    const blk = { type: "text", text };
+    return request("ui/message", { role: "user", content: blk })
+      .catch(() => request("ui/message", { role: "user", content: [blk] }))
+      .then(() => true, () => false);
+  }
+
   function draw(result) {
     lastResult = result;
-    UnloqDealCards.render(root, result, { openLink, onResize: reportSize, theme });
+    UnloqDealCards.render(root, result, { openLink, onResize: reportSize, theme, onRemember: embedded ? onRemember : null, hostName });
     reportSize();
   }
 
@@ -118,7 +129,11 @@ body { padding: 4px 4px 10px; }
       protocolVersion: "2026-01-26",
       appInfo: { name: "unloq-deal-cards", version: "0.2.0" },
       appCapabilities: { availableDisplayModes: ["inline"] },
-    }).then((r) => applyContext(r && r.hostContext))
+    }).then((r) => {
+      const n = ((r && r.hostInfo && r.hostInfo.name) || "").toLowerCase();
+      hostName = n.includes("claude") ? "Claude" : n.includes("chatgpt") || n.includes("openai") ? "ChatGPT" : "";
+      applyContext(r && r.hostContext);
+    })
       .catch(() => {})
       .finally(() => notify("ui/notifications/initialized", {}));
   } else {

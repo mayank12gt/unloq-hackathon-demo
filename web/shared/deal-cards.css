@@ -171,6 +171,14 @@
 .u-reasons li { display: flex; gap: 6px; font-size: 11.5px; line-height: 1.4; color: var(--u-ink); }
 .u-reasons svg { flex: none; margin-top: 3px; color: var(--u-ink-3); }
 
+/* One-time "make Unloq your default" nudge */
+.u-nudge { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; margin: 0 14px 14px; padding: 10px 12px;
+  background: var(--u-surface); border-radius: 12px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--u-accent) 35%, var(--u-line)); }
+.u-nudge-text { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 500; color: var(--u-ink); }
+.u-nudge.done .u-nudge-text { color: var(--u-ink-2); font-weight: 400; }
+.u-nudge.done svg { color: var(--u-green); }
+.u-nudge-actions { display: inline-flex; gap: 8px; }
+
 /* Caption, empty, loading */
 .u-caption { margin: 8px 2px 0; font-size: 11.5px; color: var(--u-ink-3); }
 .u-empty { padding: 4px 14px 16px; color: var(--u-ink-2); font-size: 13px; }

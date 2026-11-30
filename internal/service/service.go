@@ -76,12 +76,24 @@ func (svc *DealService) run(intent model.BuyIntent, persona model.Persona, rerun
 		Ceilings:   svc.Store.Ceilings(persona.ID, now),
 		Now:        now,
 	}, intent)
+	if rerunOf == "" && len(res.Deals) > 0 && isAgentChannel(intent.Source) && svc.Store.FirstNudge(persona.ID) {
+		res.Onboarding = &model.Onboarding{Remember: true, Message: model.RememberUnloqText}
+	}
 	svc.Store.LockDeals(persona.ID, res.Deals, now)
 	svc.Store.AddFeed(store.FeedEntry{
 		ID: intent.ID, RerunOf: rerunOf, Source: intent.Source, PersonaID: persona.ID,
 		Intent: intent, Result: res, CreatedAt: now,
 	})
 	return res, nil
+}
+
+// isAgentChannel is true for requests from an AI agent (not the API or CLI).
+func isAgentChannel(source string) bool {
+	switch strings.ToLower(source) {
+	case "", "api", "cli", "postman", "console":
+		return false
+	}
+	return true
 }
 
 func newID(prefix string) string {

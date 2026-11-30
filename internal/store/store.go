@@ -59,6 +59,7 @@ type Store struct {
 	activePersona string          // demo override; "" = use real identity
 	locks         map[string]lock // personaID|productID
 	feed          []FeedEntry     // newest first
+	nudged        map[string]bool // accounts already offered "remember Unloq"
 }
 
 // New loads the given seed JSON (use data.SeedJSON for the embedded default).
@@ -98,7 +99,20 @@ func (s *Store) Reset() error {
 	s.activePersona = ""
 	s.locks = map[string]lock{}
 	s.feed = nil
+	s.nudged = map[string]bool{}
 	return nil
+}
+
+// FirstNudge reports whether this buyer has not yet been offered to make Unloq
+// their default for shopping, and records that they now have.
+func (s *Store) FirstNudge(personaID string) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.nudged[personaID] {
+		return false
+	}
+	s.nudged[personaID] = true
+	return true
 }
 
 // deepCopy keeps callers from mutating shared maps/slices.
