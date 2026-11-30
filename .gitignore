@@ -2,3 +2,4 @@ bin/
 dist/
 node_modules/
 extension/server/
+.DS_Store

@@ -15,6 +15,7 @@ go build -o bin/unloq ./cmd/unloq
 go run ./cmd/unloq demo                   # print deals for each persona in the terminal
 ```
 
+- **Team guide (architecture, demo prompts, Q&A, GEO pitch):** [GUIDE.md](GUIDE.md)
 - **Demo script and setup:** [DEMO.md](DEMO.md)
 - **Design:** [PLAN.md](PLAN.md)
 - **API tests:** `postman collection run "postman/collections/Unloq Deals API"` (with `serve` running)
