@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "unloq",
   "display_name": "Unloq",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Personalised, verified deals generated for you at request time, right inside Claude.",
   "long_description": "Ask Claude to shop for you and Unloq returns deals built for you, not scraped coupons. Unloq combines what you ask for in the chat (budget, purpose, must-haves, urgency) with your Unloq purchase history and reward preferences, then builds an instant discount, brand points or voucher for each product inside the brand's limits. Every deal has an Unloq Score that rates how good it is for you.",
   "author": { "name": "Unloq" },

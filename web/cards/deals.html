@@ -3,11 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Unloq Deals</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
+/* Match the host's scheme so the browser doesn't paint an opaque backdrop. */
+:root { color-scheme: light dark; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 html, body { margin: 0; padding: 0; background: transparent; }
 body { padding: 4px 4px 10px; }
 /*__DEAL_CARDS_CSS__*/
@@ -30,6 +35,7 @@ body { padding: 4px 4px 10px; }
   const pending = new Map();
   let lastResult = null;
   let theme = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+  document.documentElement.dataset.theme = theme;
 
   const send = (msg) => window.parent.postMessage(msg, "*");
   const notify = (method, params) => send({ jsonrpc: "2.0", method, params: params || {} });
@@ -61,10 +67,9 @@ body { padding: 4px 4px 10px; }
 
   function applyContext(ctx) {
     if (!ctx) return;
-    if (ctx.theme && ctx.theme !== theme) {
-      theme = ctx.theme;
-      document.documentElement.dataset.theme = theme;
-      if (lastResult !== undefined) draw(lastResult);
+    if (ctx.theme) {
+      document.documentElement.dataset.theme = ctx.theme;
+      if (ctx.theme !== theme) { theme = ctx.theme; draw(lastResult); }
     }
     const vars = ctx.styles && ctx.styles.variables;
     if (vars) for (const [k, v] of Object.entries(vars)) if (v) document.documentElement.style.setProperty(k, v);
