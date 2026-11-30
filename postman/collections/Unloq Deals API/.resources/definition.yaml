@@ -1,0 +1,13 @@
+$kind: collection
+name: Unloq Deals API
+description: |-
+  Unloq personalised deals for AI agents. An agent sends a Buy Intent; Unloq
+  compiles a personalised reward inside the brand's guardrails and scores it
+  with the Unloq Score. Run `unloq serve` locally first. Folders run in order:
+  reset, deals, merchant, personas, catalogue, cleanup.
+variables:
+  - key: base_url
+    value: 'http://localhost:8080'
+  - key: intent_id
+    value: ''
+    description: Set by the Priya buy-intent request, used by rerun.

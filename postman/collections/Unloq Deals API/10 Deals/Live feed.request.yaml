@@ -1,0 +1,12 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/api/v1/feed?limit=10'
+queryParams:
+  - key: limit
+    value: '10'
+order: 7000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('feed lists intents newest first', () => { const e = pm.response.json().entries; pm.expect(e.length).to.be.at.least(5); pm.expect(e[0].rerun_of).to.eql(pm.collectionVariables.get('intent_id')); });

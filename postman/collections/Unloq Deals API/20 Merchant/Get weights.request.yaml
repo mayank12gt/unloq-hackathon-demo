@@ -1,0 +1,9 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/api/v1/config/weights'
+order: 4000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('has need + score weights', () => { const w = pm.response.json(); pm.expect(w).to.have.property('need'); pm.expect(w).to.have.property('score'); });

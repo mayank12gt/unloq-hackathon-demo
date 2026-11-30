@@ -1,0 +1,12 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/api/v1/products?category=headphones'
+queryParams:
+  - key: category
+    value: 'headphones'
+order: 5000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('filtered by category', () => pm.response.json().products.forEach(p => pm.expect(p.category_id).to.eql('headphones')));

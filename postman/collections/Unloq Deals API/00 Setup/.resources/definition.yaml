@@ -1,0 +1,3 @@
+$kind: collection
+description: 'Reset demo state so the run is deterministic.'
+order: 1000

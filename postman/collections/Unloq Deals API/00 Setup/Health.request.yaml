@@ -1,0 +1,9 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/healthz'
+order: 1000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('server up', () => pm.response.to.have.status(200));

@@ -1,0 +1,12 @@
+$kind: http-request
+name: 'Rerun last Priya intent'
+method: POST
+url: '{{base_url}}/api/v1/buy-intents/{{intent_id}}/rerun'
+order: 6000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const r = pm.response.json();
+      pm.test('returns before and after', () => { pm.response.to.have.status(200); pm.expect(r.before.intent_id).to.eql(pm.collectionVariables.get('intent_id')); pm.expect(r.after.intent_id).to.not.eql(r.before.intent_id); });
+      pm.test('session lock: unchanged inputs give the same deal', () => pm.expect(r.after.deals[0].reward.total_value_inr).to.eql(r.before.deals[0].reward.total_value_inr));

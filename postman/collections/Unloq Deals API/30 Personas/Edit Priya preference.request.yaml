@@ -1,0 +1,23 @@
+$kind: http-request
+name: 'Edit Priya: prefer vouchers'
+method: PATCH
+url: '{{base_url}}/api/v1/personas/priya'
+order: 2000
+headers:
+  - key: Content-Type
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "reward_pref": {
+        "voucher": 0.8,
+        "points": 0.1,
+        "discount": 0.1
+      }
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('preference replaced', () => pm.expect(pm.response.json().reward_pref.voucher).to.eql(0.8));

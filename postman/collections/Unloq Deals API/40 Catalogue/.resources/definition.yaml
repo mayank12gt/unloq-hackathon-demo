@@ -1,0 +1,3 @@
+$kind: collection
+description: 'Categories and products are data: extend at runtime.'
+order: 5000

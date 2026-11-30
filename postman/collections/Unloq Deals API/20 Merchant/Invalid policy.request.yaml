@@ -1,0 +1,20 @@
+$kind: http-request
+name: 'Invalid policy is rejected'
+method: PUT
+url: '{{base_url}}/api/v1/brands/hammer/policy'
+order: 6000
+headers:
+  - key: Content-Type
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "min_pct": 30,
+      "max_pct": 10
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('rejects min > max', () => { pm.response.to.have.status(400); pm.expect(pm.response.json().error.code).to.eql('invalid_request'); });

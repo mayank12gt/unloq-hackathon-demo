@@ -1,0 +1,193 @@
+{
+  "default_persona": "priya",
+  "weights": {
+    "need": {
+      "base": 0.05,
+      "new_to_brand": 0.35,
+      "price_sensitivity": 0.30,
+      "budget_pressure": 0.20,
+      "lapsed": 0.35,
+      "loyalty": 0.35,
+      "urgency": 0.15
+    },
+    "score": {
+      "reward_value": 0.25,
+      "brand_affinity": 0.25,
+      "popularity": 0.15,
+      "preference_match": 0.15,
+      "intent_fit": 0.20
+    }
+  },
+  "categories": [
+    {
+      "id": "headphones",
+      "name": "Headphones & Earbuds",
+      "aliases": ["headphone", "earphones", "earphone", "earbuds", "earbud", "tws", "neckband", "headset", "buds"],
+      "features": ["anc", "mic", "sweatproof", "bass", "low_latency", "long_battery", "fast_charge", "over_ear", "in_ear", "neckband", "multipoint"],
+      "feature_aliases": {
+        "noise cancellation": "anc", "noise cancelling": "anc", "active noise cancellation": "anc", "noise_cancellation": "anc",
+        "water resistant": "sweatproof", "waterproof": "sweatproof", "sweat resistant": "sweatproof", "ipx4": "sweatproof", "ipx5": "sweatproof",
+        "microphone": "mic", "calling": "mic", "calls": "mic",
+        "gaming": "low_latency", "low latency": "low_latency",
+        "battery": "long_battery", "battery life": "long_battery", "long battery": "long_battery",
+        "heavy bass": "bass", "bassy": "bass", "deep bass": "bass",
+        "over-ear": "over_ear", "in-ear": "in_ear"
+      }
+    },
+    {
+      "id": "smartwatches",
+      "name": "Smartwatches",
+      "aliases": ["smartwatch", "smart watch", "smart watches", "watch", "watches", "fitness watch", "fitness tracker"],
+      "features": ["amoled", "gps", "calling", "spo2", "long_battery", "waterproof", "always_on"],
+      "feature_aliases": {
+        "bluetooth calling": "calling", "bt calling": "calling", "calls": "calling",
+        "water resistant": "waterproof", "swimming": "waterproof", "swimproof": "waterproof",
+        "aod": "always_on", "always on display": "always_on",
+        "battery": "long_battery", "battery life": "long_battery",
+        "blood oxygen": "spo2", "oled": "amoled"
+      }
+    },
+    {
+      "id": "speakers",
+      "name": "Bluetooth Speakers",
+      "aliases": ["speaker", "bluetooth speaker", "bluetooth speakers", "portable speaker", "party speaker"],
+      "features": ["waterproof", "bass", "long_battery", "party_lights", "portable", "stereo_pairing"],
+      "feature_aliases": {
+        "water resistant": "waterproof", "ip67": "waterproof",
+        "lights": "party_lights", "rgb": "party_lights",
+        "battery": "long_battery", "heavy bass": "bass",
+        "tws pairing": "stereo_pairing", "pairing": "stereo_pairing", "compact": "portable"
+      }
+    },
+    {
+      "id": "power_banks",
+      "name": "Power Banks",
+      "aliases": ["power bank", "powerbank", "powerbanks", "portable charger", "battery pack"],
+      "features": ["fast_charge", "pd", "wireless", "compact", "high_capacity", "laptop"],
+      "feature_aliases": {
+        "fast charging": "fast_charge", "power delivery": "pd", "usb-c pd": "pd",
+        "magsafe": "wireless", "magnetic": "wireless",
+        "slim": "compact", "small": "compact", "20000mah": "high_capacity", "big battery": "high_capacity",
+        "laptop charging": "laptop"
+      }
+    },
+    {
+      "id": "running_shoes",
+      "name": "Running Shoes",
+      "aliases": ["running shoe", "shoes", "shoe", "sneakers", "sports shoes", "trainers", "running"],
+      "features": ["cushioned", "lightweight", "breathable", "stability", "trail", "wide_fit"],
+      "feature_aliases": {
+        "cushioning": "cushioned", "comfortable": "cushioned",
+        "light": "lightweight", "mesh": "breathable",
+        "support": "stability", "flat feet": "stability",
+        "off-road": "trail", "wide": "wide_fit"
+      }
+    }
+  ],
+  "brands": [
+    {"id": "hammer", "name": "Hammer", "popularity": 0.50, "rating": 4.1, "website": "https://hammer.example",
+     "policy": {"active": true, "min_pct": 6, "max_pct": 20, "budget_total_inr": 200000, "budget_used_inr": 35000, "per_user_cap_inr": 900, "allowed_types": ["discount", "points", "voucher"], "point_value_inr": 1}},
+    {"id": "boat", "name": "boAt", "popularity": 0.90, "rating": 4.0, "website": "https://boat.example",
+     "policy": {"active": true, "min_pct": 5, "max_pct": 15, "budget_total_inr": 500000, "budget_used_inr": 210000, "per_user_cap_inr": 600, "allowed_types": ["discount", "points"], "point_value_inr": 1}},
+    {"id": "noise", "name": "Noise", "popularity": 0.75, "rating": 4.1, "website": "https://noise.example",
+     "policy": {"active": true, "min_pct": 8, "max_pct": 20, "budget_total_inr": 300000, "budget_used_inr": 90000, "per_user_cap_inr": 700, "allowed_types": ["discount", "points", "voucher"], "point_value_inr": 1}},
+    {"id": "boult", "name": "Boult", "popularity": 0.60, "rating": 4.0, "website": "https://boult.example",
+     "policy": {"active": true, "min_pct": 10, "max_pct": 25, "budget_total_inr": 150000, "budget_used_inr": 40000, "per_user_cap_inr": 600, "allowed_types": ["discount", "voucher"], "point_value_inr": 1}},
+    {"id": "jbl", "name": "JBL", "popularity": 0.85, "rating": 4.4, "website": "https://jbl.example",
+     "policy": {"active": true, "min_pct": 5, "max_pct": 14, "budget_total_inr": 400000, "budget_used_inr": 120000, "per_user_cap_inr": 900, "allowed_types": ["discount", "voucher"], "point_value_inr": 1}},
+    {"id": "sony", "name": "Sony", "popularity": 0.95, "rating": 4.6, "website": "https://sony.example",
+     "policy": {"active": true, "min_pct": 4, "max_pct": 16, "budget_total_inr": 600000, "budget_used_inr": 150000, "per_user_cap_inr": 1200, "allowed_types": ["discount", "points", "voucher"], "point_value_inr": 1}},
+    {"id": "fireboltt", "name": "Fire-Boltt", "popularity": 0.70, "rating": 3.9, "website": "https://fireboltt.example",
+     "policy": {"active": true, "min_pct": 8, "max_pct": 22, "budget_total_inr": 200000, "budget_used_inr": 60000, "per_user_cap_inr": 800, "allowed_types": ["discount", "points", "voucher"], "point_value_inr": 1}},
+    {"id": "amazfit", "name": "Amazfit", "popularity": 0.70, "rating": 4.3, "website": "https://amazfit.example",
+     "policy": {"active": true, "min_pct": 5, "max_pct": 15, "budget_total_inr": 250000, "budget_used_inr": 50000, "per_user_cap_inr": 1200, "allowed_types": ["discount", "voucher"], "point_value_inr": 1}},
+    {"id": "mi", "name": "Mi", "popularity": 0.85, "rating": 4.2, "website": "https://mi.example",
+     "policy": {"active": true, "min_pct": 5, "max_pct": 12, "budget_total_inr": 300000, "budget_used_inr": 100000, "per_user_cap_inr": 500, "allowed_types": ["discount", "points"], "point_value_inr": 1}},
+    {"id": "ambrane", "name": "Ambrane", "popularity": 0.55, "rating": 4.0, "website": "https://ambrane.example",
+     "policy": {"active": true, "min_pct": 10, "max_pct": 25, "budget_total_inr": 100000, "budget_used_inr": 20000, "per_user_cap_inr": 400, "allowed_types": ["discount", "voucher"], "point_value_inr": 1}},
+    {"id": "campus", "name": "Campus", "popularity": 0.65, "rating": 4.0, "website": "https://campus.example",
+     "policy": {"active": true, "min_pct": 10, "max_pct": 30, "budget_total_inr": 200000, "budget_used_inr": 70000, "per_user_cap_inr": 900, "allowed_types": ["discount", "points", "voucher"], "point_value_inr": 1}},
+    {"id": "asics", "name": "ASICS", "popularity": 0.85, "rating": 4.6, "website": "https://asics.example",
+     "policy": {"active": true, "min_pct": 5, "max_pct": 15, "budget_total_inr": 400000, "budget_used_inr": 80000, "per_user_cap_inr": 1500, "allowed_types": ["discount", "points", "voucher"], "point_value_inr": 1}}
+  ],
+  "products": [
+    {"id": "boat-airdopes-supreme", "brand_id": "boat", "category_id": "headphones", "name": "boAt Airdopes Supreme", "price_inr": 2499, "rating": 4.0, "delivery_days": 2, "features": ["in_ear", "mic", "sweatproof", "bass", "long_battery", "fast_charge"]},
+    {"id": "boat-rockerz-255-pro", "brand_id": "boat", "category_id": "headphones", "name": "boAt Rockerz 255 Pro+", "price_inr": 1499, "rating": 4.1, "delivery_days": 2, "features": ["neckband", "mic", "sweatproof", "bass", "long_battery", "fast_charge"]},
+    {"id": "boat-nirvana-ion-anc", "brand_id": "boat", "category_id": "headphones", "name": "boAt Nirvana Ion ANC", "price_inr": 3499, "rating": 3.9, "delivery_days": 3, "features": ["in_ear", "anc", "mic", "long_battery"]},
+    {"id": "sony-wf-c510", "brand_id": "sony", "category_id": "headphones", "name": "Sony WF-C510", "price_inr": 4990, "rating": 4.3, "delivery_days": 3, "features": ["in_ear", "mic", "sweatproof", "multipoint", "long_battery"]},
+    {"id": "sony-wh-ch720n", "brand_id": "sony", "category_id": "headphones", "name": "Sony WH-CH720N", "price_inr": 8990, "rating": 4.4, "delivery_days": 3, "features": ["over_ear", "anc", "mic", "long_battery", "multipoint"]},
+    {"id": "sony-wf-1000xm5", "brand_id": "sony", "category_id": "headphones", "name": "Sony WF-1000XM5", "price_inr": 19990, "rating": 4.6, "delivery_days": 4, "features": ["in_ear", "anc", "mic", "sweatproof", "multipoint", "long_battery"]},
+    {"id": "jbl-endurance-peak-3", "brand_id": "jbl", "category_id": "headphones", "name": "JBL Endurance Peak 3", "price_inr": 5299, "rating": 4.3, "delivery_days": 4, "features": ["in_ear", "mic", "sweatproof", "bass", "long_battery"]},
+    {"id": "jbl-tune-770nc", "brand_id": "jbl", "category_id": "headphones", "name": "JBL Tune 770NC", "price_inr": 6999, "rating": 4.4, "delivery_days": 3, "features": ["over_ear", "anc", "mic", "bass", "long_battery", "multipoint"]},
+    {"id": "noise-buds-n1-pro", "brand_id": "noise", "category_id": "headphones", "name": "Noise Buds N1 Pro", "price_inr": 1499, "rating": 3.9, "delivery_days": 2, "features": ["in_ear", "anc", "mic", "sweatproof", "low_latency"]},
+    {"id": "noise-buds-pro-6", "brand_id": "noise", "category_id": "headphones", "name": "Noise Buds Pro 6", "price_inr": 3999, "rating": 4.0, "delivery_days": 3, "features": ["in_ear", "anc", "mic", "sweatproof", "multipoint", "long_battery"]},
+    {"id": "boult-z40-ultra", "brand_id": "boult", "category_id": "headphones", "name": "Boult Z40 Ultra", "price_inr": 1799, "rating": 4.0, "delivery_days": 3, "features": ["in_ear", "mic", "sweatproof", "low_latency", "long_battery", "bass"]},
+    {"id": "boult-curve-anc", "brand_id": "boult", "category_id": "headphones", "name": "Boult Curve ANC", "price_inr": 1499, "rating": 3.9, "delivery_days": 3, "features": ["neckband", "anc", "mic", "sweatproof", "bass"]},
+    {"id": "hammer-bash-sport", "brand_id": "hammer", "category_id": "headphones", "name": "Hammer Bash Sport", "price_inr": 3499, "rating": 4.1, "delivery_days": 2, "features": ["in_ear", "mic", "sweatproof", "bass", "long_battery"]},
+    {"id": "hammer-bash-2-anc", "brand_id": "hammer", "category_id": "headphones", "name": "Hammer Bash 2.0 ANC", "price_inr": 4499, "rating": 4.0, "delivery_days": 3, "features": ["over_ear", "anc", "mic", "bass", "long_battery"]},
+
+    {"id": "noise-colorfit-pro-6", "brand_id": "noise", "category_id": "smartwatches", "name": "Noise ColorFit Pro 6", "price_inr": 3999, "rating": 4.1, "delivery_days": 3, "features": ["amoled", "calling", "spo2", "always_on", "long_battery"]},
+    {"id": "noise-pulse-4", "brand_id": "noise", "category_id": "smartwatches", "name": "Noise ColorFit Pulse 4", "price_inr": 1799, "rating": 3.9, "delivery_days": 2, "features": ["amoled", "calling", "spo2"]},
+    {"id": "fireboltt-phoenix-ultra", "brand_id": "fireboltt", "category_id": "smartwatches", "name": "Fire-Boltt Phoenix Ultra", "price_inr": 1999, "rating": 3.8, "delivery_days": 3, "features": ["calling", "spo2", "waterproof"]},
+    {"id": "fireboltt-apollo-pro", "brand_id": "fireboltt", "category_id": "smartwatches", "name": "Fire-Boltt Apollo Pro", "price_inr": 2999, "rating": 3.9, "delivery_days": 3, "features": ["amoled", "calling", "gps", "spo2", "always_on"]},
+    {"id": "amazfit-active-2", "brand_id": "amazfit", "category_id": "smartwatches", "name": "Amazfit Active 2", "price_inr": 6999, "rating": 4.3, "delivery_days": 4, "features": ["amoled", "gps", "spo2", "waterproof", "long_battery", "always_on"]},
+    {"id": "amazfit-bip-6", "brand_id": "amazfit", "category_id": "smartwatches", "name": "Amazfit Bip 6", "price_inr": 7999, "rating": 4.4, "delivery_days": 4, "features": ["amoled", "gps", "calling", "spo2", "waterproof", "long_battery"]},
+    {"id": "boat-wave-sigma", "brand_id": "boat", "category_id": "smartwatches", "name": "boAt Wave Sigma", "price_inr": 1499, "rating": 3.8, "delivery_days": 2, "features": ["calling", "spo2"]},
+    {"id": "boat-lunar-discovery", "brand_id": "boat", "category_id": "smartwatches", "name": "boAt Lunar Discovery", "price_inr": 2999, "rating": 4.0, "delivery_days": 2, "features": ["amoled", "calling", "spo2", "always_on"]},
+
+    {"id": "jbl-flip-6", "brand_id": "jbl", "category_id": "speakers", "name": "JBL Flip 6", "price_inr": 9999, "rating": 4.6, "delivery_days": 3, "features": ["waterproof", "bass", "portable", "stereo_pairing", "long_battery"]},
+    {"id": "jbl-go-4", "brand_id": "jbl", "category_id": "speakers", "name": "JBL Go 4", "price_inr": 3999, "rating": 4.4, "delivery_days": 3, "features": ["waterproof", "portable", "stereo_pairing"]},
+    {"id": "boat-stone-1200", "brand_id": "boat", "category_id": "speakers", "name": "boAt Stone 1200", "price_inr": 3499, "rating": 4.1, "delivery_days": 2, "features": ["waterproof", "bass", "party_lights", "stereo_pairing", "long_battery"]},
+    {"id": "sony-srs-xb100", "brand_id": "sony", "category_id": "speakers", "name": "Sony SRS-XB100", "price_inr": 4490, "rating": 4.5, "delivery_days": 3, "features": ["waterproof", "bass", "portable", "long_battery"]},
+    {"id": "mi-portable-16w", "brand_id": "mi", "category_id": "speakers", "name": "Mi Portable Speaker 16W", "price_inr": 2499, "rating": 4.2, "delivery_days": 2, "features": ["waterproof", "portable", "stereo_pairing"]},
+    {"id": "boult-bassbox-x", "brand_id": "boult", "category_id": "speakers", "name": "Boult BassBox X", "price_inr": 1999, "rating": 3.9, "delivery_days": 3, "features": ["bass", "party_lights", "portable"]},
+
+    {"id": "mi-powerbank-20000", "brand_id": "mi", "category_id": "power_banks", "name": "Mi Power Bank 20000mAh", "price_inr": 2199, "rating": 4.3, "delivery_days": 2, "features": ["fast_charge", "pd", "high_capacity"]},
+    {"id": "mi-magnetic-wireless", "brand_id": "mi", "category_id": "power_banks", "name": "Mi Magnetic Wireless Power Bank", "price_inr": 2999, "rating": 4.1, "delivery_days": 3, "features": ["wireless", "compact", "fast_charge"]},
+    {"id": "ambrane-stylo-10k", "brand_id": "ambrane", "category_id": "power_banks", "name": "Ambrane Stylo 10K", "price_inr": 999, "rating": 4.0, "delivery_days": 2, "features": ["compact", "fast_charge"]},
+    {"id": "ambrane-powerlit-27k", "brand_id": "ambrane", "category_id": "power_banks", "name": "Ambrane PowerLit 27000mAh", "price_inr": 3499, "rating": 4.1, "delivery_days": 3, "features": ["fast_charge", "pd", "high_capacity", "laptop"]},
+    {"id": "boat-energyshroom", "brand_id": "boat", "category_id": "power_banks", "name": "boAt EnergyShroom 20000", "price_inr": 1299, "rating": 3.9, "delivery_days": 2, "features": ["fast_charge", "high_capacity"]},
+
+    {"id": "campus-north-plus", "brand_id": "campus", "category_id": "running_shoes", "name": "Campus North Plus", "price_inr": 1499, "rating": 3.9, "delivery_days": 3, "features": ["lightweight", "breathable"]},
+    {"id": "campus-first-run", "brand_id": "campus", "category_id": "running_shoes", "name": "Campus First Run", "price_inr": 2199, "rating": 4.0, "delivery_days": 3, "features": ["lightweight", "breathable", "cushioned"]},
+    {"id": "campus-trail-x", "brand_id": "campus", "category_id": "running_shoes", "name": "Campus Trail X", "price_inr": 2799, "rating": 3.9, "delivery_days": 4, "features": ["trail", "cushioned", "wide_fit"]},
+    {"id": "asics-gel-contend-9", "brand_id": "asics", "category_id": "running_shoes", "name": "ASICS Gel-Contend 9", "price_inr": 4499, "rating": 4.4, "delivery_days": 3, "features": ["cushioned", "stability", "breathable"]},
+    {"id": "asics-gel-excite-10", "brand_id": "asics", "category_id": "running_shoes", "name": "ASICS Gel-Excite 10", "price_inr": 5999, "rating": 4.5, "delivery_days": 3, "features": ["cushioned", "breathable", "lightweight"]},
+    {"id": "asics-novablast-4", "brand_id": "asics", "category_id": "running_shoes", "name": "ASICS Novablast 4", "price_inr": 12999, "rating": 4.7, "delivery_days": 4, "features": ["cushioned", "lightweight", "breathable"]}
+  ],
+  "personas": [
+    {
+      "id": "priya",
+      "name": "Priya",
+      "account_id": "UNQ-1001",
+      "bio": "Gym regular in Bengaluru. Repeat Hammer buyer. Collects reward points and rarely chases discounts.",
+      "brand_history": {
+        "hammer": {"orders": 2, "spend_inr": 5998, "days_since_last_order": 40},
+        "noise": {"orders": 1, "spend_inr": 3999, "days_since_last_order": 120}
+      },
+      "reward_pref": {"points": 0.6, "discount": 0.25, "voucher": 0.15},
+      "price_sensitivity": 0.25
+    },
+    {
+      "id": "rahul",
+      "name": "Rahul",
+      "account_id": "UNQ-1002",
+      "bio": "College student in Pune, new to Unloq. Very price-sensitive and wants savings upfront.",
+      "brand_history": {},
+      "reward_pref": {"discount": 0.75, "voucher": 0.15, "points": 0.10},
+      "price_sensitivity": 0.9
+    },
+    {
+      "id": "ananya",
+      "name": "Ananya",
+      "account_id": "UNQ-1003",
+      "bio": "Marketing lead in Mumbai. Bought Sony a while ago but has gone quiet. Runs on weekends and loves vouchers.",
+      "brand_history": {
+        "sony": {"orders": 1, "spend_inr": 8990, "days_since_last_order": 220},
+        "asics": {"orders": 2, "spend_inr": 10498, "days_since_last_order": 60}
+      },
+      "reward_pref": {"voucher": 0.65, "discount": 0.20, "points": 0.15},
+      "price_sensitivity": 0.5
+    }
+  ]
+}

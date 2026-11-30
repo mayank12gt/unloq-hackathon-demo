@@ -1,0 +1,20 @@
+$kind: http-request
+method: PATCH
+url: '{{base_url}}/api/v1/brands/hammer/policy'
+order: 2000
+headers:
+  - key: Content-Type
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "min_pct": 12,
+      "max_pct": 25
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const p = pm.response.json().policy;
+      pm.test('partial update keeps other fields', () => { pm.expect(p.min_pct).to.eql(12); pm.expect(p.max_pct).to.eql(25); pm.expect(p.allowed_types).to.have.lengthOf(3); });

@@ -1,0 +1,21 @@
+$kind: http-request
+method: PATCH
+url: '{{base_url}}/api/v1/config/weights'
+order: 5000
+headers:
+  - key: Content-Type
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "score": {
+        "brand_affinity": 0
+      }
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const w = pm.response.json();
+      pm.test('deep merge keeps other weights', () => { pm.expect(w.score.brand_affinity).to.eql(0); pm.expect(w.score.reward_value).to.be.above(0); pm.expect(w.need.new_to_brand).to.be.above(0); });

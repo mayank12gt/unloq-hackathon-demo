@@ -1,0 +1,10 @@
+{
+  "name": "unloq-e2e",
+  "private": true,
+  "description": "Browser checks for the console and the demo script (needs `unloq serve` running and Google Chrome).",
+  "scripts": {
+    "dryrun": "node dryrun.js /tmp",
+    "console": "node console.e2e.js /tmp"
+  },
+  "dependencies": { "puppeteer-core": "23.11.1" }
+}

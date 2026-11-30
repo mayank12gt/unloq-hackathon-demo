@@ -1,0 +1,86 @@
+/* Unloq deal cards: shared by the MCP App (inside Claude) and the Unloq chat page.
+   Uses host-provided CSS variables when present, with light/dark fallbacks. */
+:root {
+  color-scheme: light dark;
+  --u-bg: var(--color-background-primary, light-dark(#ffffff, #1f1f1f));
+  --u-card: var(--color-background-secondary, light-dark(#f7f7f8, #262626));
+  --u-text: var(--color-text-primary, light-dark(#18181b, #f4f4f5));
+  --u-muted: var(--color-text-secondary, light-dark(#5f6068, #a1a1aa));
+  --u-border: var(--color-border-primary, light-dark(#e4e4e7, #3a3a3f));
+  --u-accent: light-dark(#6d28d9, #a78bfa);
+  --u-accent-soft: light-dark(#f1eafe, #2e2546);
+  --u-good: light-dark(#15803d, #4ade80);
+  --u-mid: light-dark(#6d28d9, #a78bfa);
+  --u-low: light-dark(#b45309, #fbbf24);
+  --u-d-bg: light-dark(#e8f7ee, #173325); --u-d-fg: light-dark(#166534, #86efac);
+  --u-p-bg: light-dark(#fdf3e1, #3a2d14); --u-p-fg: light-dark(#92400e, #fcd34d);
+  --u-v-bg: light-dark(#e7f0fd, #182b45); --u-v-fg: light-dark(#1e40af, #93c5fd);
+  --u-font: var(--font-sans, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+.unloq { font-family: var(--u-font); color: var(--u-text); font-size: 14px; line-height: 1.4; }
+.unloq * { box-sizing: border-box; }
+.unloq button { font: inherit; color: inherit; }
+
+.u-head { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
+.u-logo { width: 28px; height: 28px; border-radius: 8px; flex: none; display: grid; place-items: center;
+  background: linear-gradient(180deg, #7c3aed, #4f46e5); color: #fff; font-weight: 800; font-size: 15px; }
+.u-head-text { min-width: 0; }
+.u-title { font-weight: 650; font-size: 15px; }
+.u-sub { color: var(--u-muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.u-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.u-card { background: var(--u-card); border: 1px solid var(--u-border); border-radius: 14px; padding: 14px;
+  display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.u-card.top { border-color: var(--u-accent); box-shadow: 0 0 0 1px var(--u-accent) inset; }
+
+.u-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.u-rank { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--u-accent-soft); color: var(--u-accent); }
+.u-brand { font-size: 12px; font-weight: 600; color: var(--u-muted); text-transform: uppercase; letter-spacing: .04em; }
+.u-badge { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--u-border); color: var(--u-muted); }
+.u-badge.new { border-color: transparent; background: var(--u-v-bg); color: var(--u-v-fg); }
+.u-badge.loyal { border-color: transparent; background: var(--u-d-bg); color: var(--u-d-fg); }
+.unloq .u-name { font-size: 15.5px; font-weight: 650; margin: 0; color: var(--u-text); text-transform: none; letter-spacing: normal; }
+.u-meta { color: var(--u-muted); font-size: 12px; }
+
+.u-price { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.u-now { font-size: 22px; font-weight: 750; letter-spacing: -.01em; }
+.u-was { color: var(--u-muted); text-decoration: line-through; font-size: 13px; }
+.u-pay { color: var(--u-muted); font-size: 12px; }
+
+.u-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.u-chip { font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 8px; }
+.u-chip.discount { background: var(--u-d-bg); color: var(--u-d-fg); }
+.u-chip.points { background: var(--u-p-bg); color: var(--u-p-fg); }
+.u-chip.voucher { background: var(--u-v-bg); color: var(--u-v-fg); }
+.u-reward-total { font-size: 12px; color: var(--u-muted); }
+
+.u-score { display: flex; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px dashed var(--u-border); }
+.u-ring { width: 46px; height: 46px; flex: none; position: relative; }
+.u-ring svg { width: 46px; height: 46px; transform: rotate(-90deg); }
+.u-ring .trk { stroke: var(--u-border); }
+.u-ring-num { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 750; font-size: 14px; }
+.u-score-label { font-size: 12px; color: var(--u-muted); }
+.u-score-label b { display: block; color: var(--u-text); font-size: 13px; }
+.u-why-btn { margin-left: auto; background: none; border: 1px solid var(--u-border); border-radius: 8px; padding: 4px 8px; font-size: 12px; cursor: pointer; }
+.u-why-btn:hover { border-color: var(--u-accent); color: var(--u-accent); }
+
+.u-details { display: none; flex-direction: column; gap: 6px; font-size: 12px; }
+.u-card.open .u-details { display: flex; }
+.u-bar { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: center; }
+.u-bar span { color: var(--u-muted); }
+.u-bar b { font-weight: 650; font-variant-numeric: tabular-nums; }
+.u-bar i { grid-column: 1 / -1; height: 5px; border-radius: 3px; background: var(--u-border); overflow: hidden; display: block; }
+.u-bar i::after { content: ""; display: block; height: 100%; width: var(--w); background: var(--u-accent); border-radius: 3px; }
+.u-why { margin: 4px 0 0; padding-left: 16px; color: var(--u-text); }
+.u-why li { margin: 2px 0; }
+
+.unloq .u-cta { margin-top: auto; border: 0; border-radius: 10px; padding: 9px 12px; font-weight: 650; cursor: pointer;
+  background: var(--u-accent); color: light-dark(#ffffff, #1a1033); }
+.unloq .u-cta:hover { filter: brightness(1.08); }
+
+.u-foot { margin-top: 10px; color: var(--u-muted); font-size: 11.5px; }
+.u-empty { padding: 16px; border: 1px dashed var(--u-border); border-radius: 12px; color: var(--u-muted); }
+.u-loading { color: var(--u-muted); padding: 12px 2px; }

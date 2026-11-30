@@ -1,0 +1,10 @@
+$kind: http-request
+name: 'Demo: use real identity'
+method: DELETE
+url: '{{base_url}}/api/v1/demo/active-persona'
+order: 5000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('override off', () => pm.expect(pm.response.json().override).to.eql(false));

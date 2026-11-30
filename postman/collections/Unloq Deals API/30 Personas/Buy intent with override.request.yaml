@@ -1,0 +1,29 @@
+$kind: http-request
+name: 'Buy intent: override beats linked account'
+method: POST
+url: '{{base_url}}/api/v1/buy-intents'
+order: 4000
+headers:
+  - key: X-Unloq-User
+    value: 'UNQ-1001'
+  - key: X-Unloq-Source
+    value: 'postman'
+  - key: Content-Type
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "query": "best headphones under 5k for the gym",
+      "category": "headphones",
+      "budget_max": 5000,
+      "must_have": [
+        "sweatproof",
+        "mic"
+      ]
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('override beats linked account', () => pm.expect(pm.response.json().user.id).to.eql('rahul'));

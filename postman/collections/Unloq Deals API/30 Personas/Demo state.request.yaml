@@ -1,0 +1,9 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/api/v1/demo/state'
+order: 6000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('console bootstrap payload', () => { const s = pm.response.json(); ['personas','brands','weights','categories'].forEach(k => pm.expect(s).to.have.property(k)); });

@@ -1,0 +1,31 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/api/v1/categories'
+order: 2000
+headers:
+  - key: Content-Type
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "id": "laptops",
+      "name": "Laptops",
+      "aliases": [
+        "laptop",
+        "notebook"
+      ],
+      "features": [
+        "gaming",
+        "lightweight",
+        "long_battery"
+      ],
+      "feature_aliases": {
+        "light": "lightweight"
+      }
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('created', () => pm.response.to.have.status(201));

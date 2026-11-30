@@ -1,0 +1,36 @@
+$kind: http-request
+name: 'Buy intent: Priya, gift + urgency'
+method: POST
+url: '{{base_url}}/api/v1/buy-intents'
+order: 4000
+headers:
+  - key: X-Unloq-User
+    value: 'UNQ-1001'
+  - key: X-Unloq-Source
+    value: 'postman'
+  - key: Content-Type
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "query": "headphones under 5k, a gift for my brother, need it by Friday",
+      "category": "headphones",
+      "budget_max": 5000,
+      "is_gift": true,
+      "urgency": "this_week"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const r = pm.response.json();
+      pm.test('200 with 3 deals', () => { pm.response.to.have.status(200); pm.expect(r.deals).to.have.lengthOf(3); });
+      pm.test('every deal has reward, final price and Unloq Score', () => r.deals.forEach(d => {
+        pm.expect(d.reward.total_value_inr).to.be.above(0);
+        pm.expect(d.final_price).to.be.at.most(d.product.price_inr);
+        pm.expect(d.unloq_score.total).to.be.within(0, 100);
+      }));
+      pm.test('ranked by Unloq Score', () => { for (let i = 1; i < r.deals.length; i++) pm.expect(r.deals[i-1].unloq_score.total).to.be.at.least(r.deals[i].unloq_score.total); });
+
+      pm.test('gift intent changes the top pick', () => pm.expect(r.deals[0].brand.id).to.not.eql('hammer'));

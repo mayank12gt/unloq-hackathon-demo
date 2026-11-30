@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unloq Merchant Console</title>
+<link rel="stylesheet" href="/shared/deal-cards.css">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f6f6f8, #141416);
+  --panel: light-dark(#ffffff, #1d1d20);
+  --text: light-dark(#18181b, #f4f4f5);
+  --muted: light-dark(#62636b, #a1a1aa);
+  --border: light-dark(#e4e4e7, #303036);
+  --accent: light-dark(#6d28d9, #a78bfa);
+  --accent-soft: light-dark(#f1eafe, #2a2240);
+  --demo: light-dark(#b45309, #fbbf24);
+  --demo-soft: light-dark(#fff8eb, #2a2214);
+  --up: light-dark(#15803d, #4ade80);
+  --down: light-dark(#b91c1c, #f87171);
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* deal-cards.css variables */
+  --color-background-primary: var(--panel);
+  --color-background-secondary: light-dark(#f9f9fb, #232327);
+  --color-text-primary: var(--text);
+  --color-text-secondary: var(--muted);
+  --color-border-primary: var(--border);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 var(--font); }
+button, input, select { font: inherit; color: inherit; }
+h2 { font-size: 15px; margin: 0; }
+h3 { font-size: 13px; margin: 0; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+
+.wrap { max-width: 1440px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+
+/* Demo strip */
+.demo { border: 1.5px dashed var(--demo); background: var(--demo-soft); border-radius: 14px; padding: 12px 14px; }
+.demo-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.demo-tag { font-size: 11px; font-weight: 800; letter-spacing: .08em; color: var(--demo); text-transform: uppercase; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--panel); }
+.seg button { border: 0; background: none; padding: 6px 12px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--border); }
+.seg button.on { background: var(--accent); color: light-dark(#fff, #1a1033); font-weight: 650; }
+.resolve { color: var(--muted); font-size: 13px; }
+.resolve b { color: var(--text); }
+.spacer { flex: 1; }
+.btn { border: 1px solid var(--border); background: var(--panel); border-radius: 9px; padding: 6px 12px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: light-dark(#fff, #1a1033); font-weight: 650; }
+.btn.small { padding: 3px 8px; font-size: 12px; }
+.btn.ghost { background: none; }
+.demo-body { display: none; margin-top: 12px; }
+.demo.open .demo-body { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(300px, 1.3fr) auto; gap: 18px; align-items: start; }
+.bio { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+/* Layout */
+.grid { display: grid; grid-template-columns: 360px 1fr; gap: 14px; align-items: start; }
+.col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.panel { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+.panel-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.brand-pick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.brand-pick button { border: 1px solid var(--border); background: none; border-radius: 999px; padding: 3px 10px; font-size: 12.5px; cursor: pointer; }
+.brand-pick button.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 650; }
+.brand-pick button.off { opacity: .5; text-decoration: line-through; }
+
+.field { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 10px; margin: 8px 0; }
+.field label { font-size: 13px; }
+.field output, .field .val { font-variant-numeric: tabular-nums; font-weight: 650; font-size: 13px; }
+.field input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); }
+.field input[type=number] { width: 110px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); text-align: right; }
+.hint { color: var(--muted); font-size: 12px; }
+.checks { display: flex; gap: 12px; flex-wrap: wrap; margin: 8px 0; }
+.checks label { display: flex; gap: 5px; align-items: center; font-size: 13px; }
+.checks input { accent-color: var(--accent); }
+.actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+.sub { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); }
+
+table.hist { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.hist th { text-align: left; color: var(--muted); font-weight: 600; font-size: 12px; padding: 4px 4px; }
+table.hist td { padding: 3px 4px; }
+table.hist input { width: 64px; padding: 3px 6px; border: 1px solid var(--border); border-radius: 7px; background: var(--panel); text-align: right; }
+.addrow { display: flex; gap: 6px; margin-top: 6px; }
+.addrow select { padding: 3px 6px; border: 1px solid var(--border); border-radius: 7px; background: var(--panel); }
+
+/* Feed */
+.feed { display: grid; grid-template-columns: 300px 1fr; gap: 14px; align-items: start; }
+.feed-list { display: flex; flex-direction: column; gap: 6px; max-height: 70vh; overflow: auto; padding-right: 2px; }
+.fi { text-align: left; border: 1px solid var(--border); background: none; border-radius: 10px; padding: 8px 10px; cursor: pointer; }
+.fi.on { border-color: var(--accent); background: var(--accent-soft); }
+.fi.flash { animation: flash 1.6s ease-out; }
+@keyframes flash { 0% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 0 transparent; } }
+.fi-top { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); }
+.fi-q { font-size: 13px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.src { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.src.rerun { background: var(--demo-soft); color: var(--demo); }
+.empty { color: var(--muted); padding: 18px; border: 1px dashed var(--border); border-radius: 12px; text-align: center; }
+.detail-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+details.intent { margin: 0 0 12px; }
+details.intent summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+details.intent pre { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 12px; overflow: auto; margin: 8px 0 0; }
+
+.diff { border: 1px solid var(--accent); border-radius: 12px; padding: 12px; margin-bottom: 14px; background: var(--accent-soft); }
+.diff table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+.diff th { text-align: left; color: var(--muted); font-weight: 600; font-size: 12px; padding: 4px; }
+.diff td { padding: 5px 4px; border-top: 1px solid var(--border); vertical-align: top; }
+.arrow { color: var(--muted); padding: 0 4px; }
+.up { color: var(--up); font-weight: 700; }
+.down { color: var(--down); font-weight: 700; }
+.tag { font-size: 11px; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); margin-left: 4px; }
+
+.logo { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: #fff; font-weight: 800; background: linear-gradient(180deg, #7c3aed, #4f46e5); }
+header.top { display: flex; align-items: center; gap: 10px; }
+header.top .t { font-weight: 700; font-size: 17px; }
+header.top .s { color: var(--muted); font-size: 13px; }
+.toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 8px 14px; border-radius: 10px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.toast.show { opacity: 1; }
+
+@media (max-width: 1100px) { .grid, .feed { grid-template-columns: 1fr; } .demo.open .demo-body { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">U</div>
+    <div><div class="t">Unloq Merchant Console</div><div class="s">Brands set guardrails. Unloq builds each deal at request time from the agent's Buy Intent.</div></div>
+  </header>
+
+  <!-- DEMO CONTROLS: not part of the product -->
+  <section class="demo" id="demo">
+    <div class="demo-top">
+      <span class="demo-tag">Demo data · not part of the product</span>
+      <span class="hint">Buyer data:</span>
+      <div class="seg" id="personaSeg"></div>
+      <button class="btn small ghost" id="toggleEditor">Edit ▾</button>
+      <span class="resolve" id="resolve"></span>
+      <span class="spacer"></span>
+      <button class="btn small" id="reset">Reset demo</button>
+    </div>
+    <div class="demo-body" id="personaEditor"></div>
+  </section>
+
+  <div class="grid">
+    <div class="col">
+      <section class="panel">
+        <div class="panel-head"><h2>Brand incentive policy</h2></div>
+        <div class="brand-pick" id="brandPick"></div>
+        <div id="policyForm"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Scoring &amp; need weights</h2></div>
+        <div id="weightsForm"></div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Live Buy Intents</h2><span class="hint" id="liveHint">from any AI agent · updates every 2s</span></div>
+      <div class="feed">
+        <div class="feed-list" id="feedList"></div>
+        <div id="detail"></div>
+      </div>
+    </section>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="/shared/deal-cards.js"></script>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const inr = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
+const TYPES = ["discount", "points", "voucher"];
+const TYPE_LABEL = { discount: "Instant discount", points: "Brand points", voucher: "Voucher" };
+
+const S = { brands: [], personas: [], weights: null, active: "", feed: [], selected: null, brandId: "hammer",
+            editPersona: "priya", diff: null, editorOpen: false, lastTopId: null };
+
+async function api(method, path, body) {
+  const r = await fetch(path, { method, headers: { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error((j.error && j.error.message) || r.statusText);
+  return j;
+}
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200); }
+const persona = (id) => S.personas.find((p) => p.id === id);
+const brand = (id) => S.brands.find((b) => b.id === id);
+const brandName = (id) => (brand(id) || { name: id }).name;
+
+async function loadState() {
+  const s = await api("GET", "/api/v1/demo/state");
+  S.brands = s.brands; S.personas = s.personas; S.weights = s.weights; S.active = s.active_persona || "";
+  renderStrip(); renderPersonaEditor(); renderBrandPick(); renderPolicy(); renderWeights();
+}
+
+/* ---------- Demo strip ---------- */
+// The buyer is whoever Claude's extension is linked to (its Unloq account ID).
+// This strip only edits the simulated Unloq data behind each account.
+function renderStrip() {
+  $("personaSeg").innerHTML = S.personas.map((p) => `<button data-id="${p.id}" class="${S.editorOpen && S.editPersona === p.id ? "on" : ""}" title="${esc(p.account_id)}">${esc(p.name)}</button>`).join("");
+  $("personaSeg").querySelectorAll("button").forEach((b) => b.onclick = () => {
+    const same = S.editorOpen && S.editPersona === b.dataset.id;
+    S.editPersona = b.dataset.id; S.editorOpen = !same;
+    renderStrip(); renderPersonaEditor();
+  });
+  renderResolve();
+  $("demo").classList.toggle("open", S.editorOpen);
+  $("toggleEditor").textContent = S.editorOpen ? "Close ▴" : "Edit ▾";
+}
+function renderResolve() {
+  const last = S.feed.find((e) => !e.rerun_of);
+  const override = S.active ? ` · <b>override active: ${esc((persona(S.active) || {}).name)}</b> (Reset demo clears it)` : "";
+  $("resolve").innerHTML = (last
+    ? `Last agent request: <b>${esc(last.result.user.name)}</b> (${esc(last.result.user.account_id)}). Change the account ID in Claude → Customize → Unloq.`
+    : `Buyer = the Unloq account ID set in Claude → Customize → Unloq.`) + override;
+}
+$("toggleEditor").onclick = () => { S.editorOpen = !S.editorOpen; renderStrip(); };
+$("reset").onclick = async () => {
+  if (!confirm("Reset all brands, personas, weights and the feed to the demo seed?")) return;
+  await api("POST", "/api/v1/demo/reset");
+  S.selected = null; S.diff = null; S.lastTopId = null;
+  await loadState(); await pollFeed(true); toast("Demo reset");
+};
+
+/* ---------- Persona editor ---------- */
+function renderPersonaEditor() {
+  const p = persona(S.editPersona); if (!p) return;
+  const pref = p.reward_pref || {};
+  const tot = TYPES.reduce((a, t) => a + (pref[t] || 0), 0) || 1;
+  const hist = Object.entries(p.brand_history || {});
+  const unused = S.brands.filter((b) => !(p.brand_history || {})[b.id]);
+  $("personaEditor").innerHTML = `
+    <div>
+      <h3>Editing ${esc(p.name)} <span class="tag">${esc(p.account_id)}</span></h3>
+      <div class="bio">${esc(p.bio)}</div>
+      <div class="field"><label>Price sensitivity</label><output id="psOut">${(p.price_sensitivity * 100).toFixed(0)}%</output>
+        <input type="range" id="ps" min="0" max="1" step="0.05" value="${p.price_sensitivity}"></div>
+      <h3 style="margin-top:10px">Reward preference</h3>
+      ${TYPES.map((t) => `<div class="field"><label>${TYPE_LABEL[t]}</label><output id="prefOut_${t}">${Math.round(100 * (pref[t] || 0) / tot)}%</output>
+        <input type="range" id="pref_${t}" min="0" max="1" step="0.05" value="${pref[t] || 0}"></div>`).join("")}
+    </div>
+    <div>
+      <h3>Purchase history with brands</h3>
+      <table class="hist"><thead><tr><th>Brand</th><th>Orders</th><th>Days since last</th><th></th></tr></thead><tbody>
+      ${hist.length ? hist.map(([bid, h]) => `<tr data-b="${bid}"><td>${esc(brandName(bid))}</td>
+        <td><input type="number" min="0" class="h-orders" value="${h.orders}"></td>
+        <td><input type="number" min="0" class="h-days" value="${h.days_since_last_order}"></td>
+        <td><button class="btn small ghost h-del" title="Remove">✕</button></td></tr>`).join("")
+        : `<tr><td colspan="4" class="hint">No purchases: new to every brand.</td></tr>`}
+      </tbody></table>
+      <div class="addrow"><select id="addBrand">${unused.map((b) => `<option value="${b.id}">${esc(b.name)}</option>`).join("")}</select>
+        <button class="btn small" id="addHist">+ Add purchase history</button></div>
+      <div class="hint" style="margin-top:6px">Loyal = ordered within 180 days. Lapsed = more than 180 days ago.</div>
+    </div>
+    <div class="actions" style="flex-direction:column">
+      <button class="btn" id="savePersona">Save</button>
+      <button class="btn primary" id="savePersonaRerun">Save &amp; re-run selected ▶</button>
+    </div>`;
+  const syncPref = () => {
+    const v = Object.fromEntries(TYPES.map((t) => [t, +$("pref_" + t).value]));
+    const s = Object.values(v).reduce((a, b) => a + b, 0) || 1;
+    TYPES.forEach((t) => $("prefOut_" + t).textContent = Math.round(100 * v[t] / s) + "%");
+  };
+  TYPES.forEach((t) => $("pref_" + t).oninput = syncPref);
+  $("ps").oninput = () => $("psOut").textContent = Math.round($("ps").value * 100) + "%";
+  $("personaEditor").querySelectorAll(".h-del").forEach((b) => b.onclick = () => {
+    const bid = b.closest("tr").dataset.b; delete p.brand_history[bid]; renderPersonaEditor();
+  });
+  $("addHist").onclick = () => {
+    const bid = $("addBrand").value; if (!bid) return;
+    p.brand_history = p.brand_history || {}; p.brand_history[bid] = { orders: 1, spend_inr: 0, days_since_last_order: 30 }; renderPersonaEditor();
+  };
+  $("savePersona").onclick = () => savePersona(false);
+  $("savePersonaRerun").onclick = () => savePersona(true);
+}
+function collectPersona() {
+  const p = persona(S.editPersona);
+  const hist = {};
+  $("personaEditor").querySelectorAll("tr[data-b]").forEach((tr) => {
+    const prev = (p.brand_history || {})[tr.dataset.b] || {};
+    hist[tr.dataset.b] = { orders: +tr.querySelector(".h-orders").value, spend_inr: prev.spend_inr || 0, days_since_last_order: +tr.querySelector(".h-days").value };
+  });
+  return {
+    price_sensitivity: +$("ps").value,
+    reward_pref: Object.fromEntries(TYPES.map((t) => [t, +$("pref_" + t).value])),
+    brand_history: hist,
+  };
+}
+async function savePersona(rerun) {
+  try {
+    const updated = await api("PATCH", "/api/v1/personas/" + S.editPersona, collectPersona());
+    S.personas = S.personas.map((x) => x.id === updated.id ? updated : x);
+    renderPersonaEditor(); toast(`${updated.name}'s Unloq data saved`);
+    if (rerun) await rerunSelected();
+  } catch (e) { toast("Error: " + e.message); }
+}
+
+/* ---------- Brand policy ---------- */
+function renderBrandPick() {
+  $("brandPick").innerHTML = S.brands.map((b) => `<button data-id="${b.id}" class="${b.id === S.brandId ? "on" : ""} ${b.policy.active ? "" : "off"}">${esc(b.name)}</button>`).join("");
+  $("brandPick").querySelectorAll("button").forEach((x) => x.onclick = () => { S.brandId = x.dataset.id; renderBrandPick(); renderPolicy(); });
+}
+function renderPolicy() {
+  const b = brand(S.brandId); if (!b) return;
+  const p = b.policy;
+  const rem = Math.max(0, p.budget_total_inr - p.budget_used_inr);
+  $("policyForm").innerHTML = `
+    <div class="hint">Brands set a range and guardrails, and Unloq picks the reward inside them for each buyer. Popularity ${(b.popularity * 100).toFixed(0)}% · rating ${b.rating}★</div>
+    <div class="field"><label>Min reward %</label><output id="minOut">${p.min_pct}%</output><input type="range" id="minPct" min="0" max="40" step="1" value="${p.min_pct}"></div>
+    <div class="field"><label>Max reward %</label><output id="maxOut">${p.max_pct}%</output><input type="range" id="maxPct" min="0" max="40" step="1" value="${p.max_pct}"></div>
+    <div class="field"><label>Per-user cap (₹ per deal)</label><input type="number" id="cap" min="0" step="50" value="${p.per_user_cap_inr}"></div>
+    <div class="field"><label>Campaign budget (₹)</label><input type="number" id="budget" min="0" step="1000" value="${p.budget_total_inr}"></div>
+    <div class="hint">Used ${inr(p.budget_used_inr)} · remaining ${inr(rem)}</div>
+    <div class="checks">${TYPES.map((t) => `<label><input type="checkbox" class="atype" value="${t}" ${p.allowed_types.includes(t) ? "checked" : ""}> ${TYPE_LABEL[t]}</label>`).join("")}</div>
+    <div class="checks"><label><input type="checkbox" id="active" ${p.active ? "checked" : ""}> Brand active on Unloq</label></div>
+    <div class="actions"><button class="btn" id="savePolicy">Save</button><button class="btn primary" id="savePolicyRerun">Save &amp; re-run selected ▶</button></div>`;
+  $("minPct").oninput = () => { $("minOut").textContent = $("minPct").value + "%"; if (+$("minPct").value > +$("maxPct").value) { $("maxPct").value = $("minPct").value; $("maxOut").textContent = $("maxPct").value + "%"; } };
+  $("maxPct").oninput = () => { $("maxOut").textContent = $("maxPct").value + "%"; if (+$("maxPct").value < +$("minPct").value) { $("minPct").value = $("maxPct").value; $("minOut").textContent = $("minPct").value + "%"; } };
+  $("savePolicy").onclick = () => savePolicy(false);
+  $("savePolicyRerun").onclick = () => savePolicy(true);
+}
+async function savePolicy(rerun) {
+  const body = {
+    min_pct: +$("minPct").value, max_pct: +$("maxPct").value,
+    per_user_cap_inr: +$("cap").value, budget_total_inr: +$("budget").value,
+    allowed_types: [...document.querySelectorAll(".atype:checked")].map((c) => c.value),
+    active: $("active").checked,
+  };
+  try {
+    const b = await api("PATCH", `/api/v1/brands/${S.brandId}/policy`, body);
+    S.brands = S.brands.map((x) => x.id === b.id ? b : x);
+    renderBrandPick(); renderPolicy(); toast(`${b.name} policy saved`);
+    if (rerun) await rerunSelected();
+  } catch (e) { toast("Error: " + e.message); }
+}
+
+/* ---------- Weights ---------- */
+const SCORE_W = [["reward_value", "Reward value"], ["brand_affinity", "Buyer's history with brand"], ["popularity", "Brand popularity & product rating"], ["preference_match", "Matches reward preference"], ["intent_fit", "Fits the request"]];
+const NEED_W = [["base", "Base"], ["new_to_brand", "New to brand  (+)"], ["price_sensitivity", "Price sensitivity  (+)"], ["budget_pressure", "Near / over budget  (+)"], ["lapsed", "Lapsed buyer  (+)"], ["loyalty", "Loyal buyer  (−)"], ["urgency", "Urgent purchase  (−)"]];
+function renderWeights() {
+  const w = S.weights; if (!w) return;
+  const slider = (grp, [k, label]) => `<div class="field"><label>${label}</label><output id="o_${grp}_${k}">${w[grp][k].toFixed(2)}</output>
+    <input type="range" min="0" max="1" step="0.05" id="w_${grp}_${k}" value="${w[grp][k]}"></div>`;
+  $("weightsForm").innerHTML = `
+    <h3>Unloq Score: deal quality for the buyer</h3>
+    <div class="hint">Relative weights. Ranking follows the score.</div>
+    ${SCORE_W.map((x) => slider("score", x)).join("")}
+    <div class="sub"><h3>Need: how much of the brand range a buyer gets</h3>
+    <div class="hint">Higher need means a bigger reward inside the brand's min–max range.</div>
+    ${NEED_W.map((x) => slider("need", x)).join("")}</div>
+    <div class="actions"><button class="btn" id="saveW">Save</button><button class="btn primary" id="saveWRerun">Save &amp; re-run selected ▶</button></div>`;
+  $("weightsForm").querySelectorAll("input[type=range]").forEach((i) => i.oninput = () => { $(i.id.replace("w_", "o_")).textContent = (+i.value).toFixed(2); });
+  $("saveW").onclick = () => saveWeights(false);
+  $("saveWRerun").onclick = () => saveWeights(true);
+}
+async function saveWeights(rerun) {
+  const body = { score: {}, need: {} };
+  SCORE_W.forEach(([k]) => body.score[k] = +$("w_score_" + k).value);
+  NEED_W.forEach(([k]) => body.need[k] = +$("w_need_" + k).value);
+  try { S.weights = await api("PUT", "/api/v1/config/weights", body); toast("Weights saved"); if (rerun) await rerunSelected(); }
+  catch (e) { toast("Error: " + e.message); }
+}
+
+/* ---------- Feed ---------- */
+function ago(t) {
+  const s = Math.max(0, Math.round((Date.now() - new Date(t)) / 1000));
+  return s < 60 ? s + "s ago" : s < 3600 ? Math.round(s / 60) + "m ago" : new Date(t).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+}
+async function pollFeed(force) {
+  let f;
+  try { f = await api("GET", "/api/v1/feed?limit=25"); } catch (_) { $("liveHint").textContent = "backend unreachable"; return; }
+  $("liveHint").textContent = "from any AI agent · updates every 2s";
+  S.feed = f.entries || [];
+  const top = S.feed[0] && S.feed[0].id;
+  const isNew = top && top !== S.lastTopId;
+  if (isNew && S.lastTopId !== null && !S.feed[0].rerun_of) { S.selected = top; S.diff = null; }
+  if (!S.selected && top) S.selected = top;
+  if (isNew || force) { renderFeed(isNew && S.lastTopId !== null ? top : null); renderDetail(); renderResolve(); }
+  else renderFeedTimes();
+  S.lastTopId = top || "";
+}
+function renderFeed(flashId) {
+  if (!S.feed.length) {
+    $("feedList").innerHTML = `<div class="empty">Waiting for Buy Intents…<br><span class="hint">Ask Claude to shop for something.</span></div>`;
+    return;
+  }
+  $("feedList").innerHTML = S.feed.map((e) => {
+    const top = e.result.deals[0];
+    return `<button class="fi ${e.id === S.selected ? "on" : ""} ${e.id === flashId ? "flash" : ""}" data-id="${e.id}">
+      <div class="fi-top"><span class="src ${e.rerun_of ? "rerun" : ""}">${e.rerun_of ? "re-run" : esc(e.source)}</span>
+        <b>${esc(e.result.user.name)}</b><span class="spacer"></span><span class="t" data-t="${e.created_at}">${ago(e.created_at)}</span></div>
+      <div class="fi-q">${esc(e.intent.query || e.intent.category)}</div>
+      <div class="fi-top">${top ? `Top: ${esc(top.product.name)} · score ${top.unloq_score.total}` : "no deals"}</div>
+    </button>`;
+  }).join("");
+  $("feedList").querySelectorAll(".fi").forEach((b) => b.onclick = () => { S.selected = b.dataset.id; S.diff = null; renderFeed(); renderDetail(); });
+}
+function renderFeedTimes() { document.querySelectorAll(".fi .t").forEach((s) => s.textContent = ago(s.dataset.t)); }
+
+function renderDetail() {
+  const e = S.feed.find((x) => x.id === S.selected);
+  if (!e) { $("detail").innerHTML = S.feed.length ? "" : `<div class="empty">Deals Unloq generates for each request will appear here.</div>`; return; }
+  const intent = Object.fromEntries(Object.entries(e.intent).filter(([k, v]) => k !== "id" && v !== "" && v !== false && !(Array.isArray(v) && !v.length)));
+  $("detail").innerHTML = `
+    ${S.diff ? diffHTML(S.diff) : ""}
+    <div class="detail-head"><span class="src ${e.rerun_of ? "rerun" : ""}">${e.rerun_of ? "re-run" : esc(e.source)}</span>
+      <b>${esc(e.result.user.name)}</b><span class="hint">${new Date(e.created_at).toLocaleTimeString("en-IN")}</span>
+      <span class="spacer"></span><button class="btn primary small" id="rerunBtn">Re-run with current settings ▶</button></div>
+    <details class="intent" ${S.diff ? "" : "open"}><summary>Buy Intent the agent sent</summary><pre>${esc(JSON.stringify(intent, null, 2))}</pre></details>
+    <div id="cards"></div>
+    ${(e.result.guardrails_applied || []).length ? `<div class="hint" style="margin-top:8px">Guardrails applied: ${e.result.guardrails_applied.map(esc).join(", ")}</div>` : ""}`;
+  UnloqDealCards.render($("cards"), e.result, {});
+  $("rerunBtn").onclick = () => rerun(e.id);
+}
+
+async function rerun(id) {
+  try {
+    const r = await api("POST", `/api/v1/buy-intents/${id}/rerun`);
+    S.diff = r; S.selected = r.after.intent_id;
+    await pollFeed(true);
+    toast("Re-ran with current settings");
+  } catch (e) { toast("Error: " + e.message); }
+}
+// Re-runs the Buy Intent selected in the feed (falls back to the latest one).
+async function rerunSelected() {
+  const e = S.feed.find((x) => x.id === S.selected) || S.feed[0];
+  if (!e) { toast("No Buy Intent to re-run yet. Ask Claude first."); return; }
+  await rerun(e.id);
+}
+
+function rewardStr(d) { return d ? d.reward.components.map((c) => c.type === "points" ? `${c.points} pts` : c.type === "voucher" ? `${inr(c.value_inr)} voucher` : `${inr(c.value_inr)} off`).join(" + ") : "—"; }
+function delta(a, b, fmt) {
+  if (a == null || b == null) return "";
+  const d = b - a; if (Math.abs(d) < 0.5) return "";
+  return ` <span class="${d > 0 ? "up" : "down"}">${d > 0 ? "▲" : "▼"} ${fmt ? fmt(Math.abs(d)) : Math.abs(d).toFixed(0)}</span>`;
+}
+function diffHTML({ before, after }) {
+  const ids = []; [...after.deals, ...before.deals].forEach((d) => { if (!ids.includes(d.product.id)) ids.push(d.product.id); });
+  const find = (r, id) => r.deals.find((d) => d.product.id === id);
+  const rows = ids.map((id) => {
+    const b = find(before, id), a = find(after, id), d = a || b;
+    return `<tr><td><b>${esc(d.product.name)}</b>${!b ? '<span class="tag">new in results</span>' : ""}${!a ? '<span class="tag">dropped</span>' : ""}</td>
+      <td>${b ? "#" + b.rank : "—"}<span class="arrow">→</span>${a ? "#" + a.rank : "—"}</td>
+      <td>${rewardStr(b)}<span class="arrow">→</span>${rewardStr(a)}${delta(b && b.reward.total_value_inr, a && a.reward.total_value_inr, inr)}</td>
+      <td>${b ? inr(b.final_price) : "—"}<span class="arrow">→</span>${a ? inr(a.final_price) : "—"}</td>
+      <td>${b ? b.unloq_score.total : "—"}<span class="arrow">→</span>${a ? a.unloq_score.total : "—"}${delta(b && b.unloq_score.total, a && a.unloq_score.total)}</td></tr>`;
+  }).join("");
+  return `<div class="diff"><h2>Before → after for ${esc(after.user.name)}</h2>
+    <table><thead><tr><th>Product</th><th>Rank</th><th>Reward</th><th>You pay</th><th>Unloq Score</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+/* ---------- boot ---------- */
+(async function boot() {
+  try { await loadState(); } catch (e) { document.body.insertAdjacentHTML("afterbegin", `<div class="empty">Cannot reach the Unloq backend: ${esc(e.message)}</div>`); return; }
+  await pollFeed(true);
+  setInterval(pollFeed, 2000);
+})();
+</script>
+</body>
+</html>

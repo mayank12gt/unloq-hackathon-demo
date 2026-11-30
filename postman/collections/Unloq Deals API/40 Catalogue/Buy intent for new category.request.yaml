@@ -1,0 +1,25 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/api/v1/buy-intents'
+order: 4000
+headers:
+  - key: X-Unloq-Source
+    value: 'postman'
+  - key: Content-Type
+    value: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "query": "a light laptop under 50k",
+      "budget_max": 50000,
+      "must_have": [
+        "light"
+      ]
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const r = pm.response.json();
+      pm.test('new category served without code changes', () => { pm.expect(r.resolved_category).to.eql('laptops'); pm.expect(r.deals).to.have.lengthOf(1); });

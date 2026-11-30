@@ -1,0 +1,3 @@
+$kind: collection
+description: 'Restore seed state.'
+order: 9000

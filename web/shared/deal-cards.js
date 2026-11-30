@@ -1,0 +1,93 @@
+/* Unloq deal cards renderer: shared by the MCP App and the Unloq chat page.
+   Usage: UnloqDealCards.render(containerEl, dealResult, { openLink(url) }) */
+(function (global) {
+  "use strict";
+
+  const inr = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  const PARTS = [
+    ["reward_value", "Reward value"],
+    ["brand_affinity", "Your history with brand"],
+    ["popularity", "Brand popularity & product rating"],
+    ["preference_match", "Matches how you like rewards"],
+    ["intent_fit", "Fits your request"],
+  ];
+
+  function chipText(c) {
+    if (c.type === "points") return `${Number(c.points || c.value_inr).toLocaleString("en-IN")} points`;
+    if (c.type === "voucher") return `${inr(c.value_inr)} voucher`;
+    return `${inr(c.value_inr)} off now`;
+  }
+
+  function ring(total) {
+    const r = 19, circ = 2 * Math.PI * r, pct = Math.max(0, Math.min(100, total)) / 100;
+    const color = total >= 66 ? "var(--u-good)" : total >= 55 ? "var(--u-mid)" : "var(--u-low)";
+    return `<div class="u-ring" role="img" aria-label="Unloq Score ${total} out of 100">
+      <svg viewBox="0 0 46 46"><circle class="trk" cx="23" cy="23" r="${r}" fill="none" stroke-width="5"/>
+      <circle cx="23" cy="23" r="${r}" fill="none" stroke="${color}" stroke-width="5" stroke-linecap="round"
+        stroke-dasharray="${(circ * pct).toFixed(1)} ${circ.toFixed(1)}"/></svg>
+      <div class="u-ring-num">${total}</div></div>`;
+  }
+
+  function card(d) {
+    const comps = d.reward.components || [];
+    const discount = comps.find((c) => c.type === "discount");
+    const loyal = (d.why || []).some((w) => /ordered from/i.test(w));
+    const s = d.unloq_score || {};
+    const bars = PARTS.map(([k, label]) => {
+      const pts = (s.breakdown || {})[k] || 0;
+      const sig = (s.signals || {})[k] || 0;
+      return `<div class="u-bar"><span>${label}</span><b>+${pts.toFixed(0)}</b><i style="--w:${Math.round(sig * 100)}%"></i></div>`;
+    }).join("");
+    const badges = [
+      d.new_to_you ? `<span class="u-badge new">New to you</span>` : "",
+      loyal ? `<span class="u-badge loyal">You've bought before</span>` : "",
+    ].join("");
+    return `<article class="u-card${d.rank === 1 ? " top" : ""}" data-deal="${esc(d.deal_id)}">
+      <div class="u-row"><span class="u-rank">#${d.rank}</span><span class="u-brand">${esc(d.brand.name)}</span>${badges}</div>
+      <div><h3 class="u-name">${esc(d.product.name)}</h3>
+        <div class="u-meta">★ ${Number(d.product.rating).toFixed(1)} · Delivers in ${d.product.delivery_days} day${d.product.delivery_days === 1 ? "" : "s"}</div></div>
+      <div class="u-price">${discount ? `<span class="u-was">${inr(d.product.price_inr)}</span>` : ""}
+        <span class="u-now">${inr(d.final_price)}</span><span class="u-pay">you pay</span></div>
+      <div><div class="u-chips">${comps.map((c) => `<span class="u-chip ${c.type}">${esc(chipText(c))}</span>`).join("")}</div>
+        <div class="u-reward-total" style="margin-top:6px">Total reward ${inr(d.reward.total_value_inr)} · ${d.reward.percent}% of price</div></div>
+      <div class="u-score">${ring(s.total || 0)}
+        <div class="u-score-label"><b>Unloq Score</b>deal quality for you</div>
+        <button class="u-why-btn" type="button" aria-expanded="false">Why?</button></div>
+      <div class="u-details">${bars}<ul class="u-why">${(d.why || []).map((w) => `<li>${esc(w)}</li>`).join("")}</ul></div>
+      <button class="u-cta" type="button" data-url="${esc(d.cta_url)}">Get this deal →</button>
+    </article>`;
+  }
+
+  function render(root, result, opts) {
+    opts = opts || {};
+    const open = opts.openLink || ((u) => window.open(u, "_blank", "noopener"));
+    if (!result) {
+      root.innerHTML = `<div class="unloq"><div class="u-loading">Finding your Unloq deals…</div></div>`;
+      return;
+    }
+    const intent = result.intent || {};
+    const sub = [intent.query ? `“${esc(intent.query)}”` : "", intent.budget_max ? `under ${inr(intent.budget_max)}` : ""].filter(Boolean).join(" · ");
+    const deals = result.deals || [];
+    const until = deals[0] ? new Date(deals[0].valid_until).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "";
+    root.innerHTML = `<div class="unloq">
+      <div class="u-head"><div class="u-logo">U</div><div class="u-head-text">
+        <div class="u-title">Personalised for ${esc(result.user && result.user.name)}</div>
+        <div class="u-sub">${sub}</div></div></div>
+      ${deals.length ? `<div class="u-grid">${deals.map(card).join("")}</div>`
+        : `<div class="u-empty">${esc(result.summary || "No Unloq deals match right now.")}${(result.notes || []).map((n) => `<div>${esc(n)}</div>`).join("")}</div>`}
+      ${deals.length ? `<div class="u-foot">Generated by Unloq for you just now · rewards already applied · valid until ${esc(until)}</div>` : ""}
+    </div>`;
+    root.querySelectorAll(".u-why-btn").forEach((b) => b.addEventListener("click", () => {
+      const c = b.closest(".u-card");
+      const isOpen = c.classList.toggle("open");
+      b.setAttribute("aria-expanded", String(isOpen));
+      b.textContent = isOpen ? "Hide" : "Why?";
+      if (opts.onResize) opts.onResize();
+    }));
+    root.querySelectorAll(".u-cta").forEach((b) => b.addEventListener("click", () => open(b.dataset.url)));
+  }
+
+  global.UnloqDealCards = { render };
+})(window);
