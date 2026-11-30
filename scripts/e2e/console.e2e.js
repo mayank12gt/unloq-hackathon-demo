@@ -29,8 +29,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await page.click("#savePersonaRerun");
   await page.waitForSelector(".diff");
   await sleep(300);
-  const chips = await page.$$eval("#cards .u-hero .u-chip", (els) => els.map((e) => e.className + ":" + e.textContent));
-  check("persona edit + re-run: Hammer reward becomes voucher-led", chips.some((c) => c.includes("voucher")), JSON.stringify(chips));
+  const ticket = await page.$eval("#cards .u-hero .u-ticket", (e) => e.innerText.replace(/\s+/g, " "));
+  check("persona edit + re-run: Hammer reward becomes voucher-led", /voucher/i.test(ticket), ticket);
   await page.screenshot({ path: OUT + "/e2e-persona.png" });
 
   // 2. Brand policy: raise Hammer min to 15% -> re-run shows reward up

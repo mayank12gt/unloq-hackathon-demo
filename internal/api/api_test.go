@@ -54,7 +54,7 @@ func TestBuyIntentFlow(t *testing.T) {
 	srv := newServer(t)
 	var res model.DealResult
 	code := call(t, srv, "POST", "/api/v1/buy-intents", gym, map[string]string{HeaderUser: "UNQ-1002", HeaderSource: "claude-desktop"}, &res)
-	if code != 200 || res.User.ID != "rahul" || res.Source != "claude-desktop" || len(res.Deals) != 3 {
+	if code != 200 || res.User.ID != "rahul" || res.Source != "claude-desktop" || len(res.Deals) != 5 {
 		t.Fatalf("code=%d user=%s source=%s deals=%d", code, res.User.ID, res.Source, len(res.Deals))
 	}
 

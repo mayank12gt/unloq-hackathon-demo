@@ -66,7 +66,7 @@ func inputSchema(cats []model.Category) map[string]any {
 			},
 			"mentioned_brands": map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "Brands the user or you already named in this conversation."},
 			"agent_context":    map[string]any{"type": "string", "description": "Other relevant things you know about the user from this conversation (lifestyle, use case, constraints). Facts only."},
-			"limit":            map[string]any{"type": "integer", "minimum": 1, "maximum": 5, "description": "Number of deals to return (default 3)."},
+			"limit":            map[string]any{"type": "integer", "minimum": 1, "maximum": 6, "description": "Number of deals to return (default 5)."},
 		},
 		"required":             []string{"query"},
 		"additionalProperties": false,

@@ -27,7 +27,7 @@ scripts:
     language: text/javascript
     code: |-
       const r = pm.response.json();
-      pm.test('200 with 3 deals', () => { pm.response.to.have.status(200); pm.expect(r.deals).to.have.lengthOf(3); });
+      pm.test('200 with 5 deals', () => { pm.response.to.have.status(200); pm.expect(r.deals).to.have.lengthOf(5); });
       pm.test('every deal has reward, final price and Unloq Score', () => r.deals.forEach(d => {
         pm.expect(d.reward.total_value_inr).to.be.above(0);
         pm.expect(d.final_price).to.be.at.most(d.product.price_inr);

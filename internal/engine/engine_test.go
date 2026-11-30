@@ -57,8 +57,8 @@ func TestSamePromptDifferentBuyers(t *testing.T) {
 	want := map[string]string{"priya": "hammer", "rahul": "boult", "ananya": "sony"}
 	for pid, brand := range want {
 		r := Generate(f.input(f.persona(t, pid)), gym)
-		if len(r.Deals) != 3 {
-			t.Fatalf("%s: want 3 deals, got %d", pid, len(r.Deals))
+		if len(r.Deals) != 5 {
+			t.Fatalf("%s: want 5 deals, got %d", pid, len(r.Deals))
 		}
 		if got := r.Deals[0].Brand.ID; got != brand {
 			t.Errorf("%s: top brand = %s, want %s", pid, got, brand)

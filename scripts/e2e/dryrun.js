@@ -21,7 +21,7 @@ const GIFT = { query: "headphones under 5k as a gift for my brother, need them b
   check("console auto-shows Priya's intent", shown === "Priya");
   // 1:45 gift
   const gift = await claude("UNQ-1001", GIFT); await sleep(2300);
-  check("gift: Sony #1, Hammer gone", gift.deals[0].brand.id === "sony" && !gift.deals.some((d) => d.brand.id === "hammer"), gift.deals.map((d) => d.brand.name + " " + d.unloq_score.total).join(", "));
+  check("gift: Sony #1, Hammer falls to the bottom", gift.deals[0].brand.id === "sony" && gift.deals[gift.deals.length - 1].brand.id === "hammer", gift.deals.map((d) => d.brand.name + " " + d.unloq_score.total).join(", "));
   // 2:30 select gym request, edit Priya prefs, Save & re-run selected
   const items = await page.$$(".fi"); await items[1].click(); await sleep(200);
   await page.click('#personaSeg button[data-id="priya"]'); await page.waitForSelector("#pref_voucher");

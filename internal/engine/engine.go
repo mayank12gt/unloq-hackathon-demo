@@ -15,8 +15,8 @@ import (
 )
 
 const (
-	DefaultLimit      = 3
-	MaxLimit          = 5
+	DefaultLimit      = 5
+	MaxLimit          = 6
 	OverBudgetStretch = 1.10 // consider products up to 10% over budget
 	DealValidity      = 24 * time.Hour
 )

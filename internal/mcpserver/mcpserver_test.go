@@ -64,7 +64,7 @@ func TestCallToolReturnsPersonalisedDeals(t *testing.T) {
 	}
 	var dr model.DealResult
 	b, _ := json.Marshal(res.StructuredContent)
-	if err := json.Unmarshal(b, &dr); err != nil || len(dr.Deals) != 3 {
+	if err := json.Unmarshal(b, &dr); err != nil || len(dr.Deals) != 5 {
 		t.Fatalf("structured content: %v %d", err, len(dr.Deals))
 	}
 	if feed := st.Feed(1); len(feed) != 1 || feed[0].Source != "claude-desktop" {
