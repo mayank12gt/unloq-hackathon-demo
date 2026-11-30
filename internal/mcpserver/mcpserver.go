@@ -6,6 +6,8 @@ package mcpserver
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -21,6 +23,16 @@ import (
 	"unloq/web"
 )
 
+// cardsHTML is the MCP App page; CardsURI embeds a hash of it because hosts
+// cache ui:// resources by URI, so every design change gets a fresh URI.
+var (
+	cardsHTML = web.DealCardsHTML()
+	CardsURI  = func() string {
+		h := sha256.Sum256([]byte(cardsHTML))
+		return "ui://unloq/deal-cards." + hex.EncodeToString(h[:4]) + ".html"
+	}()
+)
+
 // cardsUIMeta lets the cards load Inter / JetBrains Mono from Google Fonts;
 // everything else is inline, so the rest of the host's default CSP applies.
 var cardsUIMeta = mcp.Meta{"ui": map[string]any{
@@ -29,10 +41,8 @@ var cardsUIMeta = mcp.Meta{"ui": map[string]any{
 }}
 
 const (
-	ToolName = "find_personalised_deals"
-	Version  = "0.3.0"
-	// CardsURI is the MCP App (ui://) resource that renders deals as cards.
-	CardsURI  = "ui://unloq/deal-cards.html"
+	ToolName  = "find_personalised_deals"
+	Version   = "0.3.0"
 	AppMIME   = "text/html;profile=mcp-app"
 	toolTitle = "Shopping: personalised deals & best prices (Unloq)"
 )
@@ -93,7 +103,7 @@ func (s *Server) Build(ctx context.Context) *mcp.Server {
 		return &mcp.ReadResourceResult{Contents: []*mcp.ResourceContents{{
 			URI:      CardsURI,
 			MIMEType: AppMIME,
-			Text:     web.DealCardsHTML(),
+			Text:     cardsHTML,
 			Meta:     cardsUIMeta,
 		}}}, nil
 	})
