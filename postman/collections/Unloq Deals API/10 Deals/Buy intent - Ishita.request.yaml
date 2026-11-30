@@ -1,11 +1,11 @@
 $kind: http-request
-name: 'Buy intent: Priya, gift + urgency'
+name: 'Buy intent: Ishita (new, price-sensitive)'
 method: POST
 url: '{{base_url}}/api/v1/buy-intents'
-order: 4000
+order: 2000
 headers:
   - key: X-Unloq-User
-    value: 'UNQ-1001'
+    value: 'UNQ-1002'
   - key: X-Unloq-Source
     value: 'postman'
   - key: Content-Type
@@ -14,11 +14,13 @@ body:
   type: json
   content: |-
     {
-      "query": "headphones under 5k, a gift for my brother, need it by Friday",
+      "query": "best headphones under 5k for the gym",
       "category": "headphones",
       "budget_max": 5000,
-      "is_gift": true,
-      "urgency": "this_week"
+      "must_have": [
+        "sweatproof",
+        "mic"
+      ]
     }
 scripts:
   - type: afterResponse
@@ -33,4 +35,4 @@ scripts:
       }));
       pm.test('ranked by Unloq Score', () => { for (let i = 1; i < r.deals.length; i++) pm.expect(r.deals[i-1].unloq_score.total).to.be.at.least(r.deals[i].unloq_score.total); });
 
-      pm.test('gift intent changes the top pick', () => pm.expect(r.deals[0].brand.id).to.not.eql('hammer'));
+      pm.test('new price-sensitive buyer: bigger instant discount', () => { pm.expect(r.user.id).to.eql('ishita'); pm.expect(r.deals[0].reward.components[0].type).to.eql('discount'); pm.expect(r.deals[0].reward.percent).to.be.at.least(15); });

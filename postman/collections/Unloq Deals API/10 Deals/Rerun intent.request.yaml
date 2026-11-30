@@ -1,5 +1,5 @@
 $kind: http-request
-name: 'Rerun last Priya intent'
+name: 'Rerun last Mayank intent'
 method: POST
 url: '{{base_url}}/api/v1/buy-intents/{{intent_id}}/rerun'
 order: 6000

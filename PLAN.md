@@ -5,9 +5,9 @@ When a buyer asks an AI agent to shop for them, the agent sends Unloq a **Buy In
 
 ## What we demo (5 min)
 1. **The problem (30s):** agents scrape coupons that are often expired, and everyone gets the same offer.
-2. **Same prompt, different buyer (1.5m):** "best headphones under 5k for the gym" as Priya, then as Rahul. Different deals, different brands. Hammer is surfaced for Priya.
-3. **Different intent (45s):** for Priya, the same budget as "a gift for my brother, need it by Friday". The deal changes.
-4. **Edit the buyer's data, then the merchant policy (1.25m):** switch Priya's preference from vouchers to points and re-run. Then narrow Hammer's range or change a score weight and re-run. The deal and score update live.
+2. **Same prompt, different buyer (1.5m):** "best headphones under 5k for the gym" as Mayank, then as Ishita. Different deals, different brands. Hammer is surfaced for Mayank.
+3. **Different intent (45s):** for Mayank, the same budget as "a gift for my brother, need it by Friday". The deal changes.
+4. **Edit the buyer's data, then the merchant policy (1.25m):** switch Mayank's preference from vouchers to points and re-run. Then narrow Hammer's range or change a score weight and re-run. The deal and score update live.
 5. **Close (1m):** guardrails (fishing for a bigger deal returns the same one). One MCP server works for every AI platform.
 
 ## Architecture
@@ -46,9 +46,9 @@ What gets added: the `/chat` page, the `/api/v1/chat` streaming endpoint, `ANTHR
 
 | Persona | History | Preference | Price sensitivity |
 |---|---|---|---|
-| Priya | Hammer ×2 (40 days ago) | points | low |
-| Rahul | none (new) | instant discount | high |
-| Ananya | Sony ×1 (220 days ago, lapsed) | vouchers | medium |
+| Mayank | Hammer ×2 (40 days ago) | points | low |
+| Ishita | none (new) | instant discount | high |
+| Manideep | Sony ×1 (220 days ago, lapsed) | vouchers | medium |
 
 ## Engine
 1. **Candidates:** products in the category with the must-have features, priced up to 110% of the budget, because a deal can bring a product back under budget.
@@ -109,7 +109,7 @@ DEMO.md                      # run steps + 5-min script
 ## Build order (each step ends in a working checkpoint)
 | # | Step | Checkpoint | Est. |
 |---|---|---|---|
-| 1 | Model, seed data, engine, unit tests | `go test` shows Priya ≠ Rahul ≠ Ananya for the same intent | 1h |
+| 1 | Model, seed data, engine, unit tests | `go test` shows Mayank ≠ Ishita ≠ Manideep for the same intent | 1h |
 | 2 | REST API + `serve` | Postman collection passes | 30m |
 | 3 | MCP adapter + `.mcpb` packaging, returning text only | Claude Desktop calls the tool and shows the deals **(core demo is safe)** | 45m |
 | 4 | MCP App deal cards | Cards render in Claude Desktop (tested early because of a known rendering issue; fallback is the text output) | 1h |

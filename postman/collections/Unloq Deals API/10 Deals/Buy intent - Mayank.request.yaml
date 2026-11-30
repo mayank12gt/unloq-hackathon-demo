@@ -1,5 +1,5 @@
 $kind: http-request
-name: 'Buy intent: Priya (loyal, prefers points)'
+name: 'Buy intent: Mayank (loyal, prefers points)'
 method: POST
 url: '{{base_url}}/api/v1/buy-intents'
 order: 1000
@@ -35,5 +35,5 @@ scripts:
       }));
       pm.test('ranked by Unloq Score', () => { for (let i = 1; i < r.deals.length; i++) pm.expect(r.deals[i-1].unloq_score.total).to.be.at.least(r.deals[i].unloq_score.total); });
 
-      pm.test('loyal buyer: Hammer wins with a small reward', () => { pm.expect(r.user.id).to.eql('priya'); pm.expect(r.deals[0].brand.id).to.eql('hammer'); pm.expect(r.deals[0].reward.percent).to.be.below(8); });
+      pm.test('loyal buyer: Hammer wins with a small reward', () => { pm.expect(r.user.id).to.eql('mayank'); pm.expect(r.deals[0].brand.id).to.eql('hammer'); pm.expect(r.deals[0].reward.percent).to.be.below(8); });
       pm.collectionVariables.set('intent_id', r.intent_id);

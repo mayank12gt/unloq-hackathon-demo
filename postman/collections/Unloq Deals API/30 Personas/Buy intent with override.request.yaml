@@ -26,4 +26,4 @@ scripts:
   - type: afterResponse
     language: text/javascript
     code: |-
-      pm.test('override beats linked account', () => pm.expect(pm.response.json().user.id).to.eql('rahul'));
+      pm.test('override beats linked account', () => pm.expect(pm.response.json().user.id).to.eql('ishita'));

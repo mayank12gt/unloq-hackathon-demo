@@ -1,5 +1,5 @@
 {
-  "default_persona": "priya",
+  "default_persona": "mayank",
   "weights": {
     "need": {
       "base": 0.05,
@@ -160,8 +160,8 @@
   ],
   "personas": [
     {
-      "id": "priya",
-      "name": "Priya",
+      "id": "mayank",
+      "name": "Mayank",
       "account_id": "UNQ-1001",
       "bio": "Gym regular in Bengaluru. Repeat Hammer buyer. Collects reward points and rarely chases discounts.",
       "brand_history": {
@@ -172,8 +172,8 @@
       "price_sensitivity": 0.25
     },
     {
-      "id": "rahul",
-      "name": "Rahul",
+      "id": "ishita",
+      "name": "Ishita",
       "account_id": "UNQ-1002",
       "bio": "College student in Pune, new to Unloq. Very price-sensitive and wants savings upfront.",
       "brand_history": {},
@@ -181,8 +181,8 @@
       "price_sensitivity": 0.9
     },
     {
-      "id": "ananya",
-      "name": "Ananya",
+      "id": "manideep",
+      "name": "Manideep",
       "account_id": "UNQ-1003",
       "bio": "Marketing lead in Mumbai. Bought Sony a while ago but has gone quiet. Runs on weekends and loves vouchers.",
       "brand_history": {

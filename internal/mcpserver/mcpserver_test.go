@@ -59,7 +59,7 @@ func TestCallToolReturnsPersonalisedDeals(t *testing.T) {
 		t.Fatalf("call failed: %v %+v", err, res)
 	}
 	text := res.Content[0].(*mcp.TextContent).Text
-	if !strings.Contains(text, "for Priya") || !strings.Contains(text, "1. Hammer Bash Sport") || !strings.Contains(text, "Unloq Score") {
+	if !strings.Contains(text, "for Mayank") || !strings.Contains(text, "1. Hammer Bash Sport") || !strings.Contains(text, "Unloq Score") {
 		t.Errorf("unexpected text:\n%s", text)
 	}
 	var dr model.DealResult

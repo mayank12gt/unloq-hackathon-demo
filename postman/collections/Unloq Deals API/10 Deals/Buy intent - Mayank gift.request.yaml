@@ -1,11 +1,11 @@
 $kind: http-request
-name: 'Buy intent: Ananya (lapsed Sony, prefers vouchers)'
+name: 'Buy intent: Mayank, gift + urgency'
 method: POST
 url: '{{base_url}}/api/v1/buy-intents'
-order: 3000
+order: 4000
 headers:
   - key: X-Unloq-User
-    value: 'UNQ-1003'
+    value: 'UNQ-1001'
   - key: X-Unloq-Source
     value: 'postman'
   - key: Content-Type
@@ -14,13 +14,11 @@ body:
   type: json
   content: |-
     {
-      "query": "best headphones under 5k for the gym",
+      "query": "headphones under 5k, a gift for my brother, need it by Friday",
       "category": "headphones",
       "budget_max": 5000,
-      "must_have": [
-        "sweatproof",
-        "mic"
-      ]
+      "is_gift": true,
+      "urgency": "this_week"
     }
 scripts:
   - type: afterResponse
@@ -35,4 +33,4 @@ scripts:
       }));
       pm.test('ranked by Unloq Score', () => { for (let i = 1; i < r.deals.length; i++) pm.expect(r.deals[i-1].unloq_score.total).to.be.at.least(r.deals[i].unloq_score.total); });
 
-      pm.test('lapsed buyer: Sony welcome-back, voucher-heavy', () => { pm.expect(r.deals[0].brand.id).to.eql('sony'); const v = r.deals[0].reward.components.find(c => c.type === 'voucher'); pm.expect(v).to.be.an('object'); });
+      pm.test('gift intent changes the top pick', () => pm.expect(r.deals[0].brand.id).to.not.eql('hammer'));

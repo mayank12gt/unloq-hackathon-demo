@@ -9,4 +9,4 @@ scripts:
     code: |-
       const r = pm.response.json();
       const h = d => d.deals.find(x => x.brand.id === 'hammer');
-      pm.test('raising Hammer min_pct raises Priya\'s reward', () => pm.expect(h(r.after).reward.total_value_inr).to.be.above(h(r.before).reward.total_value_inr));
+      pm.test('raising Hammer min_pct raises Mayank\'s reward', () => pm.expect(h(r.after).reward.total_value_inr).to.be.above(h(r.before).reward.total_value_inr));

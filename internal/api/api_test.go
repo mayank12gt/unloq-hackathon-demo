@@ -54,7 +54,7 @@ func TestBuyIntentFlow(t *testing.T) {
 	srv := newServer(t)
 	var res model.DealResult
 	code := call(t, srv, "POST", "/api/v1/buy-intents", gym, map[string]string{HeaderUser: "UNQ-1002", HeaderSource: "claude-desktop"}, &res)
-	if code != 200 || res.User.ID != "rahul" || res.Source != "claude-desktop" || len(res.Deals) != 5 {
+	if code != 200 || res.User.ID != "ishita" || res.Source != "claude-desktop" || len(res.Deals) != 5 {
 		t.Fatalf("code=%d user=%s source=%s deals=%d", code, res.User.ID, res.Source, len(res.Deals))
 	}
 
@@ -72,12 +72,12 @@ func TestBuyIntentFlow(t *testing.T) {
 
 func TestDemoOverrideAndReset(t *testing.T) {
 	srv := newServer(t)
-	if code := call(t, srv, "PUT", "/api/v1/demo/active-persona", map[string]string{"persona_id": "ananya"}, nil, nil); code != 200 {
+	if code := call(t, srv, "PUT", "/api/v1/demo/active-persona", map[string]string{"persona_id": "manideep"}, nil, nil); code != 200 {
 		t.Fatalf("set active: %d", code)
 	}
 	var res model.DealResult
 	call(t, srv, "POST", "/api/v1/buy-intents", gym, map[string]string{HeaderUser: "UNQ-1002"}, &res)
-	if res.User.ID != "ananya" {
+	if res.User.ID != "manideep" {
 		t.Fatalf("override ignored: %s", res.User.ID)
 	}
 	call(t, srv, "POST", "/api/v1/demo/reset", nil, nil, nil)
@@ -115,14 +115,14 @@ func TestPartialWeightsUpdate(t *testing.T) {
 func TestPersonaUpdateReplacesFields(t *testing.T) {
 	srv := newServer(t)
 	var p model.Persona
-	code := call(t, srv, "PATCH", "/api/v1/personas/priya", map[string]any{
+	code := call(t, srv, "PATCH", "/api/v1/personas/mayank", map[string]any{
 		"reward_pref":   map[string]float64{"voucher": 1},
 		"brand_history": map[string]any{},
 	}, nil, &p)
 	if code != 200 || p.RewardPref[model.RewardPoints] != 0 || len(p.BrandHistory) != 0 || p.PriceSensitivity != 0.25 {
 		t.Fatalf("persona patch wrong: code=%d %+v", code, p)
 	}
-	if code := call(t, srv, "PATCH", "/api/v1/personas/priya", map[string]any{"price_sensitivity": 3}, nil, nil); code != 400 {
+	if code := call(t, srv, "PATCH", "/api/v1/personas/mayank", map[string]any{"price_sensitivity": 3}, nil, nil); code != 400 {
 		t.Fatalf("bad sensitivity should 400, got %d", code)
 	}
 }

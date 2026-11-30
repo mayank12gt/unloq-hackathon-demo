@@ -1,5 +1,5 @@
 $kind: http-request
-name: 'Demo: switch buyer to Rahul'
+name: 'Demo: switch buyer to Ishita'
 method: PUT
 url: '{{base_url}}/api/v1/demo/active-persona'
 order: 3000
@@ -10,10 +10,10 @@ body:
   type: json
   content: |-
     {
-      "persona_id": "rahul"
+      "persona_id": "ishita"
     }
 scripts:
   - type: afterResponse
     language: text/javascript
     code: |-
-      pm.test('override on', () => pm.expect(pm.response.json()).to.include({persona_id: 'rahul', override: true}));
+      pm.test('override on', () => pm.expect(pm.response.json()).to.include({persona_id: 'ishita', override: true}));

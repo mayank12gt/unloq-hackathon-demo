@@ -1,7 +1,7 @@
 $kind: http-request
-name: 'Edit Priya: prefer vouchers'
+name: 'Edit Mayank: prefer vouchers'
 method: PATCH
-url: '{{base_url}}/api/v1/personas/priya'
+url: '{{base_url}}/api/v1/personas/mayank'
 order: 2000
 headers:
   - key: Content-Type

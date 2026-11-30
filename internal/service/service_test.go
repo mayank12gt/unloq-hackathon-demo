@@ -30,32 +30,32 @@ func hammer(r model.DealResult) *model.Deal {
 
 func TestIdentityResolution(t *testing.T) {
 	svc := newSvc(t)
-	r, _ := svc.Generate(gym, "UNQ-1002") // Rahul's account id
-	if r.User.ID != "rahul" {
-		t.Fatalf("account id should resolve to rahul, got %s", r.User.ID)
+	r, _ := svc.Generate(gym, "UNQ-1002") // Ishita's account id
+	if r.User.ID != "ishita" {
+		t.Fatalf("account id should resolve to ishita, got %s", r.User.ID)
 	}
-	if err := svc.Store.SetActivePersona("ananya"); err != nil {
+	if err := svc.Store.SetActivePersona("manideep"); err != nil {
 		t.Fatal(err)
 	}
 	r, _ = svc.Generate(gym, "UNQ-1002")
-	if r.User.ID != "ananya" {
+	if r.User.ID != "manideep" {
 		t.Fatalf("demo override should win, got %s", r.User.ID)
 	}
 	_ = svc.Store.SetActivePersona("")
 	r, _ = svc.Generate(gym, "unknown")
-	if r.User.ID != "priya" {
+	if r.User.ID != "mayank" {
 		t.Fatalf("unknown identity should fall back to default, got %s", r.User.ID)
 	}
 }
 
 func TestRetryCannotRaiseReward(t *testing.T) {
 	svc := newSvc(t)
-	first, _ := svc.Generate(gym, "priya")
+	first, _ := svc.Generate(gym, "mayank")
 	h1 := hammer(first)
 	// Same buyer retries with a tighter budget, which would normally raise need.
 	tight := gym
 	tight.BudgetMaxINR = 3600
-	second, _ := svc.Generate(tight, "priya")
+	second, _ := svc.Generate(tight, "mayank")
 	h2 := hammer(second)
 	if h1 == nil || h2 == nil {
 		t.Fatal("expected hammer in both")
@@ -67,10 +67,10 @@ func TestRetryCannotRaiseReward(t *testing.T) {
 
 func TestPersonaEditThenRerun(t *testing.T) {
 	svc := newSvc(t)
-	first, _ := svc.Generate(gym, "priya")
-	p, _ := svc.Store.FindPersona("priya")
+	first, _ := svc.Generate(gym, "mayank")
+	p, _ := svc.Store.FindPersona("mayank")
 	p.RewardPref = map[model.RewardType]float64{model.RewardVoucher: 0.8, model.RewardPoints: 0.1, model.RewardDiscount: 0.1}
-	if _, err := svc.Store.UpdatePersona("priya", p); err != nil {
+	if _, err := svc.Store.UpdatePersona("mayank", p); err != nil {
 		t.Fatal(err)
 	}
 	before, after, err := svc.Rerun(first.IntentID)
@@ -90,7 +90,7 @@ func TestPersonaEditThenRerun(t *testing.T) {
 
 func TestPolicyEditThenRerun(t *testing.T) {
 	svc := newSvc(t)
-	first, _ := svc.Generate(gym, "priya")
+	first, _ := svc.Generate(gym, "mayank")
 	b, _ := svc.Store.Brand("hammer")
 	pol := b.Policy
 	pol.MinPct, pol.MaxPct = 12, 25
@@ -105,8 +105,8 @@ func TestPolicyEditThenRerun(t *testing.T) {
 
 func TestResetRestoresSeed(t *testing.T) {
 	svc := newSvc(t)
-	_, _ = svc.Generate(gym, "priya")
-	_ = svc.Store.SetActivePersona("rahul")
+	_, _ = svc.Generate(gym, "mayank")
+	_ = svc.Store.SetActivePersona("ishita")
 	if err := svc.Store.Reset(); err != nil {
 		t.Fatal(err)
 	}
@@ -137,26 +137,26 @@ func TestOnboardingOfferedOncePerAccountFromAgents(t *testing.T) {
 	svc := newSvc(t)
 	api := gym
 	api.Source = "api"
-	if r, _ := svc.Generate(api, "priya"); r.Onboarding != nil {
+	if r, _ := svc.Generate(api, "mayank"); r.Onboarding != nil {
 		t.Fatal("API calls must not carry the onboarding offer")
 	}
 	agent := gym
 	agent.Source = "claude-desktop"
-	first, _ := svc.Generate(agent, "priya")
+	first, _ := svc.Generate(agent, "mayank")
 	if first.Onboarding == nil || !first.Onboarding.Remember || first.Onboarding.Message != model.RememberUnloqText {
 		t.Fatalf("first agent result should offer onboarding: %+v", first.Onboarding)
 	}
-	if again, _ := svc.Generate(agent, "priya"); again.Onboarding != nil {
+	if again, _ := svc.Generate(agent, "mayank"); again.Onboarding != nil {
 		t.Error("onboarding must be offered only once per account")
 	}
-	if rahul, _ := svc.Generate(agent, "rahul"); rahul.Onboarding == nil {
+	if ishita, _ := svc.Generate(agent, "ishita"); ishita.Onboarding == nil {
 		t.Error("each account gets its own first-time offer")
 	}
 	if _, after, _ := svc.Rerun(first.IntentID); after.Onboarding != nil {
 		t.Error("re-runs must not carry the onboarding offer")
 	}
 	_ = svc.Store.Reset()
-	if r, _ := svc.Generate(agent, "priya"); r.Onboarding == nil {
+	if r, _ := svc.Generate(agent, "mayank"); r.Onboarding == nil {
 		t.Error("reset should allow the offer again (demo)")
 	}
 }

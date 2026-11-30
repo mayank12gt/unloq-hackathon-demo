@@ -19,9 +19,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await page.goto(BASE + "/console");
   await page.waitForSelector(".fi");
   const top = await page.$eval("#cards .u-deal .u-name", (e) => e.textContent);
-  check("feed shows Priya's intent with Hammer on top", top === "Hammer Bash Sport", top);
+  check("feed shows Mayank's intent with Hammer on top", top === "Hammer Bash Sport", top);
 
-  // 1. Persona edit: Priya prefers vouchers now -> Save & re-run
+  // 1. Persona edit: Mayank prefers vouchers now -> Save & re-run
   await page.click("#toggleEditor");
   await page.waitForSelector("#pref_voucher");
   await page.$eval("#pref_voucher", (e) => { e.value = 1; e.dispatchEvent(new Event("input")); });
@@ -42,19 +42,19 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   check("policy edit + re-run: diff shows reward increase", diffText.includes("▲"), diffText.split("\n").find((l) => l.includes("Hammer")) || "");
   await page.screenshot({ path: OUT + "/e2e-policy.png" });
 
-  // 3. Buyer-data selector opens Rahul's editor (no identity override)
-  await page.click('#personaSeg button[data-id="rahul"]');
+  // 3. Buyer-data selector opens Ishita's editor (no identity override)
+  await page.click('#personaSeg button[data-id="ishita"]');
   await sleep(200);
   const editing = await page.$eval("#personaEditor h3", (e) => e.textContent);
   const active = await api("GET", "/api/v1/demo/active-persona");
-  check("selector edits Rahul's data without overriding identity", editing.includes("Rahul") && !active.override, editing);
+  check("selector edits Ishita's data without overriding identity", editing.includes("Ishita") && !active.override, editing);
 
-  // 4. Claude switches account to UNQ-1002 -> console shows it came from Rahul
+  // 4. Claude switches account to UNQ-1002 -> console shows it came from Ishita
   await api("POST", "/api/v1/buy-intents", GYM, { "X-Unloq-User": "UNQ-1002", "X-Unloq-Source": "claude-desktop" });
   await sleep(2600);
   const head = await page.$eval(".detail-head b", (e) => e.textContent);
   const resolve = await page.$eval("#resolve", (e) => e.innerText);
-  check("new request from account UNQ-1002 shows as Rahul", head === "Rahul" && resolve.includes("Rahul (UNQ-1002)"), resolve);
+  check("new request from account UNQ-1002 shows as Ishita", head === "Ishita" && resolve.includes("Ishita (UNQ-1002)"), resolve);
   await page.screenshot({ path: process.argv[2] + "/e2e-strip.png", clip: { x: 0, y: 0, width: 1440, height: 420 } });
 
   // 5. Weights: brand affinity 0 -> saves

@@ -10,4 +10,4 @@ variables:
     value: 'http://localhost:8080'
   - key: intent_id
     value: ''
-    description: Set by the Priya buy-intent request, used by rerun.
+    description: Set by the Mayank buy-intent request, used by rerun.

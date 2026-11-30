@@ -1,5 +1,5 @@
 $kind: http-request
-name: 'Buy intent: Priya says "voucher this time"'
+name: 'Buy intent: Mayank says "voucher this time"'
 method: POST
 url: '{{base_url}}/api/v1/buy-intents'
 order: 5000

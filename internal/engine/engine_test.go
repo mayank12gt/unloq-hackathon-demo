@@ -56,7 +56,7 @@ func dealFor(r model.DealResult, brandID string) *model.Deal {
 
 func TestSamePromptDifferentBuyers(t *testing.T) {
 	f := load(t)
-	want := map[string]string{"priya": "hammer", "rahul": "boult", "ananya": "sony"}
+	want := map[string]string{"mayank": "hammer", "ishita": "boult", "manideep": "sony"}
 	for pid, brand := range want {
 		r := Generate(f.input(f.persona(t, pid)), gym)
 		if len(r.Deals) != 5 {
@@ -70,7 +70,7 @@ func TestSamePromptDifferentBuyers(t *testing.T) {
 
 func TestLoyalBuyerSmallerRewardHigherScore(t *testing.T) {
 	f := load(t)
-	r := Generate(f.input(f.persona(t, "priya")), gym)
+	r := Generate(f.input(f.persona(t, "mayank")), gym)
 	hammer, sony := dealFor(r, "hammer"), dealFor(r, "sony")
 	if hammer == nil || sony == nil {
 		t.Fatal("expected hammer and sony deals")
@@ -90,7 +90,7 @@ func TestStatedPreferenceOverridesStored(t *testing.T) {
 	f := load(t)
 	in := gym
 	in.RewardPreference = model.RewardPrefs{"voucher"}
-	d := dealFor(Generate(f.input(f.persona(t, "priya")), in), "hammer")
+	d := dealFor(Generate(f.input(f.persona(t, "mayank")), in), "hammer")
 	if d == nil || dominant(d.Reward) != model.RewardVoucher {
 		t.Fatalf("want voucher-dominant hammer deal, got %+v", d)
 	}
@@ -98,7 +98,7 @@ func TestStatedPreferenceOverridesStored(t *testing.T) {
 
 func TestPersonaPreferenceShapesReward(t *testing.T) {
 	f := load(t)
-	p := f.persona(t, "priya")
+	p := f.persona(t, "mayank")
 	before := dealFor(Generate(f.input(p), gym), "hammer")
 	p.RewardPref = map[model.RewardType]float64{model.RewardVoucher: 0.8, model.RewardDiscount: 0.1, model.RewardPoints: 0.1}
 	after := dealFor(Generate(f.input(p), gym), "hammer")
@@ -113,7 +113,7 @@ func TestPersonaPreferenceShapesReward(t *testing.T) {
 func TestGiftIntentChangesTopPick(t *testing.T) {
 	f := load(t)
 	in := model.BuyIntent{ID: "bi_gift", Query: "headphones under 5k, gift for my brother by friday", Category: "headphones", BudgetMaxINR: 5000, IsGift: true, Urgency: "this_week"}
-	r := Generate(f.input(f.persona(t, "priya")), in)
+	r := Generate(f.input(f.persona(t, "mayank")), in)
 	if r.Deals[0].Brand.ID == "hammer" {
 		t.Error("gift intent should not be driven by the buyer's own brand loyalty")
 	}
@@ -121,7 +121,7 @@ func TestGiftIntentChangesTopPick(t *testing.T) {
 
 func TestSessionCeilingCapsReward(t *testing.T) {
 	f := load(t)
-	rahul := f.persona(t, "rahul")
+	ishita := f.persona(t, "ishita")
 	var prod model.Product
 	for _, p := range f.seed.Products {
 		if p.ID == "boult-curve-anc" {
@@ -129,8 +129,8 @@ func TestSessionCeilingCapsReward(t *testing.T) {
 		}
 	}
 	c := candidate{product: prod, brand: f.brands["boult"], featureRatio: 1}
-	pref := effectivePreference(rahul, nil, nil)
-	in := f.input(rahul)
+	pref := effectivePreference(ishita, nil, nil)
+	in := f.input(ishita)
 	free, _ := buildDeal(in, gym, c, pref)
 	in.Ceilings = map[string]float64{prod.ID: 100}
 	capped, _ := buildDeal(in, gym, c, pref)
@@ -158,23 +158,23 @@ func TestOverBudgetProductNeedsDiscountToFit(t *testing.T) {
 		}
 	}
 	c := candidate{product: jbl, brand: f.brands["jbl"], featureRatio: 1}
-	rahul := f.persona(t, "rahul")
-	pref := effectivePreference(rahul, nil, nil)
-	d, ok := buildDeal(f.input(rahul), gym, c, pref)
+	ishita := f.persona(t, "ishita")
+	pref := effectivePreference(ishita, nil, nil)
+	d, ok := buildDeal(f.input(ishita), gym, c, pref)
 	if !ok || d.FinalPriceINR > gym.BudgetMaxINR {
 		t.Fatalf("expected fitted deal under budget, ok=%v final=%v", ok, d.FinalPriceINR)
 	}
 	noDiscount := f.brands["jbl"]
 	noDiscount.Policy.AllowedTypes = []model.RewardType{model.RewardVoucher}
 	c.brand = noDiscount
-	if _, ok := buildDeal(f.input(rahul), gym, c, pref); ok {
+	if _, ok := buildDeal(f.input(ishita), gym, c, pref); ok {
 		t.Error("over-budget product without discount must be dropped")
 	}
 }
 
 func TestPolicyChangeChangesDeal(t *testing.T) {
 	f := load(t)
-	p := f.persona(t, "priya")
+	p := f.persona(t, "mayank")
 	before := dealFor(Generate(f.input(p), gym), "hammer")
 	h := f.brands["hammer"]
 	h.Policy.MinPct = 12
@@ -187,7 +187,7 @@ func TestPolicyChangeChangesDeal(t *testing.T) {
 
 func TestScoreWeightsChangeRanking(t *testing.T) {
 	f := load(t)
-	in := f.input(f.persona(t, "priya"))
+	in := f.input(f.persona(t, "mayank"))
 	in.Weights.Score.BrandAffinity = 0
 	if r := Generate(in, gym); r.Deals[0].Brand.ID == "hammer" {
 		t.Error("with brand affinity weighted to 0, loyalty should no longer win")
@@ -267,7 +267,7 @@ func TestStatedMixSplitsReward(t *testing.T) {
 	f := load(t)
 	in := gym
 	in.RewardPreference = model.RewardPrefs{"discount", "voucher"}
-	for _, d := range Generate(f.input(f.persona(t, "rahul")), in).Deals {
+	for _, d := range Generate(f.input(f.persona(t, "ishita")), in).Deals {
 		pol := f.brands[d.Brand.ID].Policy
 		if !pol.Allows(model.RewardDiscount) || !pol.Allows(model.RewardVoucher) {
 			continue
