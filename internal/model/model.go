@@ -126,6 +126,10 @@ type Persona struct {
 	BrandHistory     map[string]BrandHistory `json:"brand_history"`
 	RewardPref       map[RewardType]float64  `json:"reward_pref"`       // relative weights
 	PriceSensitivity float64                 `json:"price_sensitivity"` // 0..1
+	// NegotiationRoomPct is how far above the first offer this buyer may
+	// negotiate (0 = never). The effective room is the lower of this and the
+	// brand's room.
+	NegotiationRoomPct float64 `json:"negotiation_room_pct"`
 }
 
 // ---------- Tunable weights ----------

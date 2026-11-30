@@ -141,3 +141,12 @@ func TestResultTellsModelWhichBrandsNegotiate(t *testing.T) {
 		t.Error("tool description should explain how to ask for a better deal")
 	}
 }
+
+func TestNoNegotiableHintForBuyerWithoutRoom(t *testing.T) {
+	cs, _ := connect(t, "", "UNQ-1001") // Mayank: room 0%
+	res, _ := cs.CallTool(context.Background(), &mcp.CallToolParams{Name: ToolName, Arguments: map[string]any{
+		"query": "gym headphones under 5k", "category": "headphones", "budget_max": 5000}})
+	if strings.Contains(res.Content[0].(*mcp.TextContent).Text, "Negotiable:") {
+		t.Error("a buyer with no negotiation room should not be told brands are negotiable")
+	}
+}

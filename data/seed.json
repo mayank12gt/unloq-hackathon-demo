@@ -168,7 +168,7 @@
         "noise": {"orders": 1, "spend_inr": 3999, "days_since_last_order": 120}
       },
       "reward_pref": {"points": 0.6, "discount": 0.25, "voucher": 0.15},
-      "price_sensitivity": 0.25
+      "price_sensitivity": 0.25, "negotiation_room_pct": 0
     },
     {
       "id": "ishita",
@@ -176,7 +176,7 @@
       "account_id": "UNQ-1002",
       "brand_history": {},
       "reward_pref": {"discount": 0.75, "voucher": 0.15, "points": 0.10},
-      "price_sensitivity": 0.9
+      "price_sensitivity": 0.9, "negotiation_room_pct": 10
     },
     {
       "id": "manideep",
@@ -187,7 +187,7 @@
         "asics": {"orders": 2, "spend_inr": 10498, "days_since_last_order": 60}
       },
       "reward_pref": {"voucher": 0.65, "discount": 0.20, "points": 0.15},
-      "price_sensitivity": 0.5
+      "price_sensitivity": 0.5, "negotiation_room_pct": 5
     }
   ]
 }

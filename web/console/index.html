@@ -257,6 +257,8 @@ function renderPersonaEditor() {
       <h3>Editing ${esc(p.name)} <span class="tag">${esc(p.account_id)}</span></h3>
       <div class="field"><label>Price sensitivity</label><output id="psOut">${(p.price_sensitivity * 100).toFixed(0)}%</output>
         <input type="range" id="ps" min="0" max="1" step="0.05" value="${p.price_sensitivity}"></div>
+      <div class="field"><label>Negotiation room ${tip("Buyer negotiation room", "How far above the first offer this buyer can negotiate, in %. The effective room is the lower of this and the brand's room, so a brand caps exposure and each buyer gets their own allowance. 0 = asking for a better deal never moves this buyer's rewards.")}</label><output id="nrOut">${p.negotiation_room_pct || 0}%</output>
+        <input type="range" id="nr" min="0" max="30" step="1" value="${p.negotiation_room_pct || 0}"></div>
       <h3 style="margin-top:10px">Reward preference</h3>
       ${TYPES.map((t) => `<div class="field"><label>${TYPE_LABEL[t]}</label><output id="prefOut_${t}">${Math.round(100 * (pref[t] || 0) / tot)}%</output>
         <input type="range" id="pref_${t}" min="0" max="1" step="0.05" value="${pref[t] || 0}"></div>`).join("")}
@@ -284,6 +286,7 @@ function renderPersonaEditor() {
     TYPES.forEach((t) => $("prefOut_" + t).textContent = Math.round(100 * v[t] / s) + "%");
   };
   TYPES.forEach((t) => $("pref_" + t).oninput = syncPref);
+  $("nr").oninput = () => $("nrOut").textContent = $("nr").value + "%";
   $("ps").oninput = () => $("psOut").textContent = Math.round($("ps").value * 100) + "%";
   $("personaEditor").querySelectorAll(".h-del").forEach((b) => b.onclick = () => {
     const bid = b.closest("tr").dataset.b; delete p.brand_history[bid]; renderPersonaEditor();
@@ -304,6 +307,7 @@ function collectPersona() {
   });
   return {
     price_sensitivity: +$("ps").value,
+    negotiation_room_pct: +$("nr").value,
     reward_pref: Object.fromEntries(TYPES.map((t) => [t, +$("pref_" + t).value])),
     brand_history: hist,
   };
@@ -336,7 +340,7 @@ function renderPolicy() {
     <div class="checks">${TYPES.map((t) => `<label><input type="checkbox" class="atype" value="${t}" ${p.allowed_types.includes(t) ? "checked" : ""}> ${TYPE_LABEL[t]}</label>`).join("")}</div>
     <div class="checks"><label><input type="checkbox" id="active" ${p.active ? "checked" : ""}> Brand active on Unloq</label></div>
     <div class="checks"><label><input type="checkbox" id="negOn" ${p.negotiation_enabled ? "checked" : ""}> Allow negotiation</label></div>
-    <div class="field"><label>Negotiation room (% above first offer)</label><output id="negOut">${p.negotiation_pct || 0}%</output><input type="range" id="negPct" min="0" max="30" step="1" value="${p.negotiation_pct || 0}"></div>
+    <div class="field"><label>Negotiation room (max % above first offer) ${tip("Brand negotiation room", "The most this brand will go above its first offer when a buyer asks for a better deal. Each buyer also has their own room; the lower of the two applies.")}</label><output id="negOut">${p.negotiation_pct || 0}%</output><input type="range" id="negPct" min="0" max="30" step="1" value="${p.negotiation_pct || 0}"></div>
     <div class="actions"><button class="btn" id="savePolicy">Save</button><button class="btn primary" id="savePolicyRerun">Save &amp; re-run selected ▶</button></div>`;
   $("minPct").oninput = () => { $("minOut").textContent = $("minPct").value + "%"; if (+$("minPct").value > +$("maxPct").value) { $("maxPct").value = $("minPct").value; $("maxOut").textContent = $("maxPct").value + "%"; } };
   $("maxPct").oninput = () => { $("maxOut").textContent = $("maxPct").value + "%"; if (+$("maxPct").value < +$("minPct").value) { $("minPct").value = $("maxPct").value; $("minOut").textContent = $("minPct").value + "%"; } };

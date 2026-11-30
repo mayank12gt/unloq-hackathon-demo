@@ -254,3 +254,65 @@ func TestStatedBudgetDoesNotRaiseFirstOffer(t *testing.T) {
 		t.Fatalf("budget pressure is off by default: %v vs %v", x.Reward.TotalValueINR, y.Reward.TotalValueINR)
 	}
 }
+
+func boultDeal(t *testing.T, r model.DealResult) *model.Deal {
+	t.Helper()
+	for i := range r.Deals {
+		if r.Deals[i].Brand.ID == "boult" {
+			return &r.Deals[i]
+		}
+	}
+	t.Fatal("no Boult deal")
+	return nil
+}
+
+func TestBuyerWithoutRoomCannotNegotiate(t *testing.T) {
+	svc := newSvc(t) // Mayank: negotiation room 0%
+	first, _ := svc.Generate(gym, "mayank")
+	ask := gym
+	ask.AsksBetterDeal, ask.CompetingPriceINR = true, 900
+	again, _ := svc.Generate(ask, "mayank")
+	a, b := boultDeal(t, first), boultDeal(t, again)
+	if a.Reward.TotalValueINR != b.Reward.TotalValueINR {
+		t.Fatalf("room 0 must not negotiate: %v -> %v", a.Reward.TotalValueINR, b.Reward.TotalValueINR)
+	}
+	if b.Negotiation == nil || b.Negotiation.Enabled {
+		t.Fatal("deal should not be marked negotiable for a buyer with no room")
+	}
+}
+
+func TestBuyerRoomCapsBelowBrandRoom(t *testing.T) {
+	svc := newSvc(t) // Manideep: room 5%, Boult brand room 10%
+	first, _ := svc.Generate(gym, "manideep")
+	d0 := boultDeal(t, first)
+	ask := gym
+	ask.AsksBetterDeal, ask.CompetingPriceINR = true, 500
+	var last float64
+	for i := 0; i < 15; i++ {
+		r, _ := svc.Generate(ask, "manideep")
+		last = boultDeal(t, r).Reward.TotalValueINR
+	}
+	if last <= d0.Reward.TotalValueINR || last > d0.Reward.TotalValueINR*1.05 {
+		t.Fatalf("should rise but stay within 5%% of %v, got %v", d0.Reward.TotalValueINR, last)
+	}
+}
+
+func TestEditingBuyerRoomTakesEffect(t *testing.T) {
+	svc := newSvc(t)
+	p, _ := svc.Store.FindPersona("mayank")
+	p.NegotiationRoomPct = 10
+	if _, err := svc.Store.UpdatePersona("mayank", p); err != nil {
+		t.Fatal(err)
+	}
+	first, _ := svc.Generate(gym, "mayank")
+	ask := gym
+	ask.AsksBetterDeal = true
+	again, _ := svc.Generate(ask, "mayank")
+	if boultDeal(t, again).Reward.TotalValueINR <= boultDeal(t, first).Reward.TotalValueINR {
+		t.Fatal("after giving Mayank room, asking should raise the reward")
+	}
+	p.NegotiationRoomPct = 80
+	if _, err := svc.Store.UpdatePersona("mayank", p); err == nil {
+		t.Fatal("room above 50% should be rejected")
+	}
+}

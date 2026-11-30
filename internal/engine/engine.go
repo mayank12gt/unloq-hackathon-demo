@@ -257,9 +257,10 @@ func buildDeal(in Input, intent model.BuyIntent, c candidate, userPref map[model
 	if rem := pol.BudgetRemainingINR(); value > rem {
 		value, guards = rem, append(guards, GuardBrandBudget)
 	}
-	neg := &model.Negotiation{Enabled: pol.NegotiationEnabled, AnchorINR: math.Floor(value)}
+	room := negotiationRoom(pol, in.Persona)
+	neg := &model.Negotiation{Enabled: room > 0, AnchorINR: math.Floor(value)}
 	if s, ok := in.Sessions[p.ID]; ok {
-		value, guards = negotiate(pol, p, intent, s, value, guards, neg)
+		value, guards = negotiate(pol, p, intent, s, room, value, guards, neg)
 	}
 
 	// Over-budget products qualify only if an instant discount can bring them under.
@@ -497,10 +498,10 @@ const negotiationStepShare = 0.5
 //   - Value won in negotiation is kept for the rest of the session.
 //   - If the brand has negotiation on and the new request makes a stronger case
 //     (see negotiationStrength), the reward moves towards
-//     anchor × (1 + pct/100), never past the per-user cap, the brand's budget or
+//     anchor × (1 + room/100), room = min(brand room, buyer room), never past the per-user cap, the brand's budget or
 //     its max %.
 func negotiate(pol model.IncentivePolicy, p model.Product, intent model.BuyIntent, s model.Session,
-	value float64, guards []string, neg *model.Negotiation) (float64, []string) {
+	room, value float64, guards []string, neg *model.Negotiation) (float64, []string) {
 
 	neg.AnchorINR, neg.Round = s.AnchorINR, s.Rounds
 	start := math.Min(value, s.CurrentINR)
@@ -513,10 +514,10 @@ func negotiate(pol model.IncentivePolicy, p model.Product, intent model.BuyInten
 	value = start
 	neg.UpliftINR = math.Max(0, value-s.AnchorINR)
 
-	if !pol.NegotiationEnabled || pol.NegotiationPct <= 0 {
+	if room <= 0 {
 		return value, guards
 	}
-	ceil := s.AnchorINR * (1 + pol.NegotiationPct/100)
+	ceil := s.AnchorINR * (1 + room/100)
 	if pol.PerUserCapINR > 0 {
 		ceil = math.Min(ceil, pol.PerUserCapINR)
 	}
@@ -533,6 +534,16 @@ func negotiate(pol model.IncentivePolicy, p model.Product, intent model.BuyInten
 	neg.Strength = round2(strength)
 	neg.UpliftINR = math.Max(0, math.Floor(value)-s.AnchorINR)
 	return value, guards
+}
+
+// negotiationRoom is the % above the first offer this buyer may negotiate
+// with this brand: the lower of the brand's room and the buyer's own room
+// (0 when the brand has negotiation off).
+func negotiationRoom(pol model.IncentivePolicy, persona model.Persona) float64 {
+	if !pol.NegotiationEnabled {
+		return 0
+	}
+	return math.Max(0, math.Min(pol.NegotiationPct, persona.NegotiationRoomPct))
 }
 
 // negotiationStrength scores (0–1) how strong a case the new request makes,

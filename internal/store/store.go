@@ -294,6 +294,9 @@ func (s *Store) UpdatePersona(id string, p model.Persona) (model.Persona, error)
 	if p.PriceSensitivity < 0 || p.PriceSensitivity > 1 {
 		return p, fmt.Errorf("%w: price_sensitivity must be 0..1", ErrInvalid)
 	}
+	if p.NegotiationRoomPct < 0 || p.NegotiationRoomPct > 50 {
+		return p, fmt.Errorf("%w: negotiation_room_pct must be 0..50", ErrInvalid)
+	}
 	for t, w := range p.RewardPref {
 		if !t.Valid() || w < 0 {
 			return p, fmt.Errorf("%w: reward_pref keys must be discount|points|voucher with weights >= 0", ErrInvalid)
