@@ -74,6 +74,7 @@ h3 { font-size: 13px; margin: 0; color: var(--muted); font-weight: 600; text-tra
 .checks { display: flex; gap: 12px; flex-wrap: wrap; margin: 8px 0; }
 .checks label { display: flex; gap: 5px; align-items: center; font-size: 13px; }
 .checks input { accent-color: var(--accent); }
+.checks .tip { margin-left: -8px; }
 .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
 .sub { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); }
 
@@ -255,16 +256,16 @@ function renderPersonaEditor() {
   $("personaEditor").innerHTML = `
     <div>
       <h3>Editing ${esc(p.name)} <span class="tag">${esc(p.account_id)}</span></h3>
-      <div class="field"><label>Price sensitivity</label><output id="psOut">${(p.price_sensitivity * 100).toFixed(0)}%</output>
+      <div class="field"><label>Price sensitivity ${tip("Price sensitivity", "How much this buyer needs a discount before they buy, from Unloq's own data (the chat can't change it). It adds up to 0.30 to need, so a higher value moves the reward towards the brand's max %. Brand caps still apply.")}</label><output id="psOut">${(p.price_sensitivity * 100).toFixed(0)}%</output>
         <input type="range" id="ps" min="0" max="1" step="0.05" value="${p.price_sensitivity}"></div>
       <div class="field"><label>Negotiation room ${tip("Buyer negotiation room", "How far above the first offer this buyer can negotiate, in %. The effective room is the lower of this and the brand's room, so a brand caps exposure and each buyer gets their own allowance. 0 = asking for a better deal never moves this buyer's rewards.")}</label><output id="nrOut">${p.negotiation_room_pct || 0}%</output>
         <input type="range" id="nr" min="0" max="30" step="1" value="${p.negotiation_room_pct || 0}"></div>
-      <h3 style="margin-top:10px">Reward preference</h3>
+      <h3 style="margin-top:10px">Reward preference ${tip("Reward preference", "How this buyer usually likes rewards. It decides how the reward is split between the types the brand allows, not how big it is, and feeds the preference-match part of the score. A preference stated in the chat overrides it for that request.")}</h3>
       ${TYPES.map((t) => `<div class="field"><label>${TYPE_LABEL[t]}</label><output id="prefOut_${t}">${Math.round(100 * (pref[t] || 0) / tot)}%</output>
         <input type="range" id="pref_${t}" min="0" max="1" step="0.05" value="${pref[t] || 0}"></div>`).join("")}
     </div>
     <div>
-      <h3>Purchase history with brands</h3>
+      <h3>Purchase history with brands ${tip("Purchase history", "Orders with each brand and days since the last one. Ordered within 180 days = loyal: lowers need and raises brand affinity in the score. Longer ago = lapsed: raises need for a welcome-back reward. No row = new to the brand: raises need.")}</h3>
       <table class="hist"><thead><tr><th>Brand</th><th>Orders</th><th>Days since last</th><th></th></tr></thead><tbody>
       ${hist.length ? hist.map(([bid, h]) => `<tr data-b="${bid}"><td>${esc(brandName(bid))}</td>
         <td><input type="number" min="0" class="h-orders" value="${h.orders}"></td>
@@ -332,14 +333,15 @@ function renderPolicy() {
   const rem = Math.max(0, p.budget_total_inr - p.budget_used_inr);
   $("policyForm").innerHTML = `
     <div class="hint">Brands set a range and guardrails, and Unloq picks the reward inside them for each buyer. Popularity ${(b.popularity * 100).toFixed(0)}% · rating ${b.rating}★</div>
-    <div class="field"><label>Min reward %</label><output id="minOut">${p.min_pct}%</output><input type="range" id="minPct" min="0" max="40" step="1" value="${p.min_pct}"></div>
-    <div class="field"><label>Max reward %</label><output id="maxOut">${p.max_pct}%</output><input type="range" id="maxPct" min="0" max="40" step="1" value="${p.max_pct}"></div>
-    <div class="field"><label>Per-user cap (₹ per deal)</label><input type="number" id="cap" min="0" step="50" value="${p.per_user_cap_inr}"></div>
-    <div class="field"><label>Campaign budget (₹)</label><input type="number" id="budget" min="0" step="1000" value="${p.budget_total_inr}"></div>
+    <div class="field"><label>Min reward % ${tip("Min reward", "The smallest reward, as % of the price. Buyers with the lowest need get this.")}</label><output id="minOut">${p.min_pct}%</output><input type="range" id="minPct" min="0" max="40" step="1" value="${p.min_pct}"></div>
+    <div class="field"><label>Max reward % ${tip("Max reward", "The largest reward, as % of the price. Buyers with the highest need get this, unless the per-user cap or budget is lower.")}</label><output id="maxOut">${p.max_pct}%</output><input type="range" id="maxPct" min="0" max="40" step="1" value="${p.max_pct}"></div>
+    <div class="field"><label>Per-user cap (₹ per deal) ${tip("Per-user cap", "The most one buyer can get on one deal, in rupees, whatever the % works out to. Protects the brand on expensive products.")}</label><input type="number" id="cap" min="0" step="50" value="${p.per_user_cap_inr}"></div>
+    <div class="field"><label>Campaign budget (₹) ${tip("Campaign budget", "The total the brand will fund through Unloq. No reward can exceed what is left, so deals shrink as the budget runs out.")}</label><input type="number" id="budget" min="0" step="1000" value="${p.budget_total_inr}"></div>
     <div class="hint">Used ${inr(p.budget_used_inr)} · remaining ${inr(rem)}</div>
-    <div class="checks">${TYPES.map((t) => `<label><input type="checkbox" class="atype" value="${t}" ${p.allowed_types.includes(t) ? "checked" : ""}> ${TYPE_LABEL[t]}</label>`).join("")}</div>
-    <div class="checks"><label><input type="checkbox" id="active" ${p.active ? "checked" : ""}> Brand active on Unloq</label></div>
-    <div class="checks"><label><input type="checkbox" id="negOn" ${p.negotiation_enabled ? "checked" : ""}> Allow negotiation</label></div>
+    <div class="field" style="margin-bottom:0"><label>Reward types ${tip("Reward types", "The reward types this brand funds. Unloq splits each reward between the allowed types using the buyer's preference.")}</label></div>
+    <div class="checks" style="margin-top:4px">${TYPES.map((t) => `<label><input type="checkbox" class="atype" value="${t}" ${p.allowed_types.includes(t) ? "checked" : ""}> ${TYPE_LABEL[t]}</label>`).join("")}</div>
+    <div class="checks"><label><input type="checkbox" id="active" ${p.active ? "checked" : ""}> Brand active on Unloq</label>${tip("Brand active", "Off = this brand's products are left out of every deal.")}</div>
+    <div class="checks"><label><input type="checkbox" id="negOn" ${p.negotiation_enabled ? "checked" : ""}> Allow negotiation</label>${tip("Allow negotiation", "Lets buyers ask for a better deal on this brand. Off = the first offer is final for everyone.")}</div>
     <div class="field"><label>Negotiation room (max % above first offer) ${tip("Brand negotiation room", "The most this brand will go above its first offer when a buyer asks for a better deal. Each buyer also has their own room; the lower of the two applies.")}</label><output id="negOut">${p.negotiation_pct || 0}%</output><input type="range" id="negPct" min="0" max="30" step="1" value="${p.negotiation_pct || 0}"></div>
     <div class="actions"><button class="btn" id="savePolicy">Save</button><button class="btn primary" id="savePolicyRerun">Save &amp; re-run selected ▶</button></div>`;
   $("minPct").oninput = () => { $("minOut").textContent = $("minPct").value + "%"; if (+$("minPct").value > +$("maxPct").value) { $("maxPct").value = $("minPct").value; $("maxOut").textContent = $("maxPct").value + "%"; } };
