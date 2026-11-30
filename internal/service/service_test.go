@@ -201,12 +201,16 @@ func TestNegotiationWithinBrandRoom(t *testing.T) {
 	if v := value(gym); v != v2 {
 		t.Fatalf("value won in negotiation must be kept: %v, want %v", v, v2)
 	}
-	v3 := value(strong)
-	if v := value(strong); v != v3 {
-		t.Fatalf("after max rounds the value must stop moving: %v -> %v", v3, v)
-	}
-	if v3 > ceiling {
-		t.Fatalf("never past anchor × 1.10: %v > %v", v3, ceiling)
+	prev, step := v2, v2-v1
+	for i := 0; i < 12; i++ { // keep asking: steps shrink, the ceiling holds
+		v := value(strong)
+		if v > ceiling {
+			t.Fatalf("never past anchor × 1.10: %v > %v", v, ceiling)
+		}
+		if v-prev > step {
+			t.Fatalf("each further ask should move less: step %v after %v", v-prev, step)
+		}
+		prev, step = v, v-prev
 	}
 }
 

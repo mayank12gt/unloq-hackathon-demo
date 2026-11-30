@@ -214,8 +214,8 @@ func (s *Store) UpdatePolicy(brandID string, p model.IncentivePolicy) (model.Bra
 	if p.MinPct < 0 || p.MaxPct < p.MinPct || p.MaxPct > 100 {
 		return model.Brand{}, fmt.Errorf("%w: need 0 <= min_pct <= max_pct <= 100", ErrInvalid)
 	}
-	if p.NegotiationPct < 0 || p.NegotiationPct > 50 || p.NegotiationMaxRounds < 0 || p.NegotiationMaxRounds > 10 {
-		return model.Brand{}, fmt.Errorf("%w: negotiation_pct must be 0..50 and negotiation_max_rounds 0..10", ErrInvalid)
+	if p.NegotiationPct < 0 || p.NegotiationPct > 50 {
+		return model.Brand{}, fmt.Errorf("%w: negotiation_pct must be 0..50", ErrInvalid)
 	}
 	for _, t := range p.AllowedTypes {
 		if !t.Valid() {

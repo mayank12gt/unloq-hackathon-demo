@@ -72,10 +72,9 @@ type IncentivePolicy struct {
 	AllowedTypes   []RewardType `json:"allowed_types"`
 	PointValueINR  float64      `json:"point_value_inr"`
 	// Negotiation: when on, later requests for the same buyer and product that
-	// make a stronger case may raise the reward, up to anchor × (1 + pct/100).
-	NegotiationEnabled   bool    `json:"negotiation_enabled"`
-	NegotiationPct       float64 `json:"negotiation_pct"`
-	NegotiationMaxRounds int     `json:"negotiation_max_rounds"`
+	// make a stronger case may raise the reward, never past anchor × (1 + pct/100).
+	NegotiationEnabled bool    `json:"negotiation_enabled"`
+	NegotiationPct     float64 `json:"negotiation_pct"`
 }
 
 func (p IncentivePolicy) BudgetRemainingINR() float64 {

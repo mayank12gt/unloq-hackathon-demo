@@ -485,10 +485,9 @@ func scoreDeal(w model.ScoreWeights, intent model.BuyIntent, p model.Product, b 
 	return model.UnloqScore{Total: int(math.Round(sum)), Breakdown: roundParts(contrib, round1), Signals: roundParts(s, round2)}
 }
 
-const (
-	defaultNegotiationRounds = 3
-	negotiationStepShare     = 0.5 // a full-strength case closes half the remaining room
-)
+// A full-strength case closes half the remaining room, so each further ask
+// moves less and the reward approaches, but never passes, the room's ceiling.
+const negotiationStepShare = 0.5
 
 // negotiate applies the session rules to a fresh base value for a product the
 // buyer has already been offered in this session.
@@ -499,7 +498,7 @@ const (
 //   - If the brand has negotiation on and the new request makes a stronger case
 //     (see negotiationStrength), the reward moves towards
 //     anchor × (1 + pct/100), never past the per-user cap, the brand's budget or
-//     its max %, and for at most NegotiationMaxRounds rounds.
+//     its max %.
 func negotiate(pol model.IncentivePolicy, p model.Product, intent model.BuyIntent, s model.Session,
 	value float64, guards []string, neg *model.Negotiation) (float64, []string) {
 
@@ -514,11 +513,7 @@ func negotiate(pol model.IncentivePolicy, p model.Product, intent model.BuyInten
 	value = start
 	neg.UpliftINR = math.Max(0, value-s.AnchorINR)
 
-	maxRounds := pol.NegotiationMaxRounds
-	if maxRounds <= 0 {
-		maxRounds = defaultNegotiationRounds
-	}
-	if !pol.NegotiationEnabled || pol.NegotiationPct <= 0 || s.Rounds >= maxRounds {
+	if !pol.NegotiationEnabled || pol.NegotiationPct <= 0 {
 		return value, guards
 	}
 	ceil := s.AnchorINR * (1 + pol.NegotiationPct/100)
