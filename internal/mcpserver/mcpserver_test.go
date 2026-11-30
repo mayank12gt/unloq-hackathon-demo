@@ -127,3 +127,17 @@ func TestFirstTimeNudgeAndSetupPrompt(t *testing.T) {
 		t.Fatalf("setup prompt content wrong: %v", err)
 	}
 }
+
+func TestResultTellsModelWhichBrandsNegotiate(t *testing.T) {
+	cs, _ := connect(t, "", "UNQ-1002")
+	res, _ := cs.CallTool(context.Background(), &mcp.CallToolParams{Name: ToolName, Arguments: map[string]any{
+		"query": "gym headphones under 5k", "category": "headphones", "budget_max": 5000, "must_have": []string{"sweatproof", "mic"}}})
+	text := res.Content[0].(*mcp.TextContent).Text
+	if !strings.Contains(text, "Negotiable: ") || !strings.Contains(text, "Boult") || !strings.Contains(text, "asks_better_deal") {
+		t.Errorf("result should tell the model which brands negotiate and how:\n%s", text)
+	}
+	tools, _ := cs.ListTools(context.Background(), nil)
+	if !strings.Contains(tools.Tools[0].Description, "asks_better_deal") {
+		t.Error("tool description should explain how to ask for a better deal")
+	}
+}
