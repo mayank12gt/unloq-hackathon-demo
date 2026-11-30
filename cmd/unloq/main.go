@@ -95,6 +95,9 @@ func runMCP(args []string) {
 	account := fs.String("account", os.Getenv("UNLOQ_ACCOUNT_ID"), "buyer's linked Unloq account id")
 	source := fs.String("source", envOr("UNLOQ_SOURCE", "claude-desktop"), "channel name shown in the console feed")
 	_ = fs.Parse(args)
+	if strings.HasPrefix(*account, "${") { // unset extension setting arrives as a literal placeholder
+		*account = ""
+	}
 	log.SetOutput(os.Stderr)
 	log.Printf("unloq mcp: backend=%s account=%s source=%s", *apiURL, *account, *source)
 	srv := mcpserver.New(mcpserver.Config{APIURL: *apiURL, AccountID: *account, Source: *source})

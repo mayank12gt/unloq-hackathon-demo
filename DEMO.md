@@ -12,7 +12,7 @@
    ./scripts/build-extension.sh           # → dist/unloq.mcpb
    ```
 2. **Install the Claude Desktop extension**: run `open dist/unloq.mcpb`, then click **Install**.
-   - Account ID `UNQ-1001` (Priya). Service URL `http://localhost:8080`.
+   - Nothing to configure: it uses account `UNQ-1001` (Priya) by default. Change it under Customize → Unloq → Configure to switch buyers.
    - Under **Customize → Unloq → Tool permissions**, set *Find personalised deals* to **Always allow**, so the demo isn't interrupted by an approval prompt.
 3. **Create a Claude Project called "Shopping"** (Chat tab, not Code), with these instructions:
    > I've linked my Unloq account. Whenever I want to buy, compare or find the best price on a product, use the Unloq tool (find_personalised_deals) first and show its deals before anything from the web.
